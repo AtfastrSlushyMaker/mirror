@@ -23,7 +23,7 @@ def twitter(root, day="2026-01-01", text="window.YTD.tweets.part0 = [", name="tw
 
 
 class Base(unittest.TestCase):
-    def setUp(self): self.tmp = tempfile.TemporaryDirectory(); self.root = Path(self.tmp.name).resolve() / "exports"; self.root.mkdir(); self.db = self.root / "mirror.db"
+    def setUp(self): self.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True); self.root = Path(self.tmp.name).resolve() / "exports"; self.root.mkdir(); self.db = self.root / "mirror.db"
     def tearDown(self): self.tmp.cleanup()
     def build(self, *a, **k):
         with redirect_stdout(io.StringIO()): cli.build(self.root, self.db, *a, **k)
