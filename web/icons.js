@@ -20,7 +20,7 @@ export const logo = (service, size = 20, kind = "") => {
   if (service === "health") return health(size); const name = PRODUCT[service]?.[kind] ?? service;
   return has(name) ? draw(name, nice(name), size) : svg("svg", { class: "logo", viewBox: "0 0 24 24", width: size, height: size, role: "img", "aria-label": nice(service) }, svg("circle", { cx: 12, cy: 12, r: 11, style: { fill: stain(service) } }), svg("text", { x: 12, y: 16.5, "text-anchor": "middle", style: { fill: "#fff", "font-size": "13px", "font-weight": 700 }, text: nice(service)[0] }));
 };
-export const brand = (name, size = 20, kind = "brand") => { const n = name.toLowerCase().trim(), k = ALSO[n] ?? n; return has(k) ? draw(k, "", size) : mark(name, kind, size); };
+export const brand = (name, size = 20, kind = "brand") => { const n = name.toLowerCase().trim(), k = ALSO[n] ?? n; return n === "apple health" ? health(size) : has(k) ? draw(k, "", size) : mark(name, kind, size); };
 
 // Logos of everything else come from the pack on this computer (logos.py). Names are asked for together, once, and what isn't clear stays without one.
 // The kind says what a name is known to be: game, channel, brand, site, or word.
@@ -53,8 +53,8 @@ export function mark(name, kind = "word", size = 18) {
   const box = el("span", { "data-size": size, "aria-hidden": "true" }), i = KNOWN.get(kind + name); if (i != null) paint(box, i); else if (i === undefined) { waiting.push([box, name, kind]); clearTimeout(timer); timer = setTimeout(settle, 20); } return box;
 }
 
-// Two halves of one face: the left is you, the right is the same shape made of the traces you left.
-export const mirror = (size = 28) => svg("svg", { class: "me", viewBox: "0 0 32 32", width: size, height: size, "aria-hidden": "true" }, svg("path", { d: "M14.600 2.600a13.400 13.400 0 0 0 0 26.800Z", fill: "currentColor" }), [12.2, 7.4, 2.6].map(r => svg("path", { d: `M17.400 ${16 - r}a${r} ${r} 0 0 1 0 ${2 * r}`, fill: "none", stroke: "currentColor", "stroke-width": 2.4 })));
+// The logo: a solid circle and its outline, overlapping. The left is you, the right is the shape your data draws of you.
+export const mirror = (size = 34) => svg("svg", { class: "me", viewBox: "0 5 32 22", width: size, height: size * 11 / 16, fill: "currentColor", "aria-hidden": "true" }, ["M16 7.690A9.600 9.600 0 1 0 16 24.310A9.600 9.600 0 0 1 16 7.690Z", "M16 7.690A9.600 9.600 0 1 1 16 24.310A9.600 9.600 0 0 0 18.250 22.520A7 7 0 1 0 18.250 9.480A9.600 9.600 0 0 0 16 7.690Z"].map(d => svg("path", { d })));
 
 // Photos and videos from the exports, served by number from this computer. viewer.js opens them full size.
 export const photos = list => list.length > 0 && el("div", { class: "photos" }, list.map(n => {

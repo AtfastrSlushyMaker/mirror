@@ -1,3 +1,5 @@
+<img src="web/logo.svg" width="88" alt="Mirror's logo: a solid circle overlapping its own outline">
+
 # Mirror
 
 Google, Instagram, Discord and the others will give you a copy of everything they keep about you. It arrives as zips that nobody opens. Mirror turns them into a website about your life that you can click through.
