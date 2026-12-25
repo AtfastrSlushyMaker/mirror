@@ -1,14 +1,14 @@
-<img src="web/logo.svg" width="88" alt="Mirror's logo: a solid circle overlapping its own outline">
+<p align="center"><img src="web/logo.svg" width="112" alt="Mirror's logo: a solid circle overlapping its own outline"></p>
 
-# Mirror
+<h1 align="center">Mirror</h1>
 
-Google, Instagram, Discord and the others will give you a copy of everything they keep about you. It arrives as zips that nobody opens. Mirror turns them into a website about your life that you can click through.
+<p align="center">Google, Instagram, Discord and the others will give you a copy of everything they keep about you. It arrives as zips that nobody opens. Mirror turns them into a website about your life that you can click through.</p>
 
-It runs on your own computer, needs only Python or Docker, and works everything out with plain calculations. There is no account, no cloud and no AI.
+<p align="center">It runs on your own computer, needs only Python or Docker, and works everything out with plain calculations. There is no account, no cloud and no AI.</p>
 
-![A tour of Mirror: years of searches and messages as a stream, every day on a spiral, songs as a record, days sorted by kind, and a graph of what belongs together](docs/tour.webp)
+<p align="center"><img src="docs/mirror-tour.webp" alt="A tour of Mirror: years of searches and messages as a stream, every day on a spiral, songs as a record, days sorted by kind, and a graph of what belongs together"></p>
 
-*Everything in these pictures is made up.*
+<p align="center"><em>Everything in these pictures is made up.</em></p>
 
 ## Try it in a minute
 
