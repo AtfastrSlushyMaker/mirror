@@ -14,7 +14,7 @@ def home(db, a):
     if a.get("today"): return {"today": today(db, a["today"])}
     if a.get("days"): return {"days": {d: moment(db, d) for d in a["days"].split(",")[:16] if re.fullmatch(r"\d{4}-\d\d-\d\d", d)}}   # the small things shown while moving over the picture
     data = rows(db, f"select day, source, kind in {CAME}, count(*) from rec where (kind in {AWAKE} or kind in {CAME}) group by 1,2,3")
-    if not data: return {"n": 0}
+    if not data: return {"n": 0, "measured": rows(db, "select count(distinct day) from metric")[0][0]}
     wrote, about = rows(db, "select day, who, count(*) from rec where kind='dm_sent' group by 1,2"), rows(db, "select day, topic, count(*) from topic join rec on rec.id=rec group by 1,2")
     seen, drawn = quiet(db, wrote), line(data, wrote, about)
     from .frame import title

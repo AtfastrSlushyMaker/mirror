@@ -1,5 +1,5 @@
 import json, random, tempfile, unittest
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 import store
 from analysis import PAGES
@@ -97,6 +97,19 @@ class Habits(unittest.TestCase):
         d = PAGES["scrolling"](self.person(things), {}); p = {x["source"]: x for x in d["parts"]}; self.assertEqual((p["tiktok"]["usual"], p["tiktok"]["trend"], p["google"]["metres"], d["screens"]), (60, None, 0, 40 * 181))
         r = random.Random(2); steps = [("fit", f"2024-{1 + i // 28:02}-{1 + i % 28:02}", "steps", 1000 + r.randint(0, 900)) for i in range(140)]; d = PAGES["body"](self.person((), steps), {})
         self.assertEqual((d["metrics"][0]["days"], len(d["metrics"][0]["week"])), (140, 7)); self.assertNotIn("day for steps", self.titles(d))
+
+    def measured(self, seed, tie):
+        """400 days with steps and an invented service that writes down paddling and its minutes. tie: how much a day with many steps takes from the paddling."""
+        r = random.Random(seed); things, m, slow = [], [], 0
+        for i in range(400):
+            day = datetime(2023, 1, 1) + timedelta(days=i); slow = .7 * slow + r.gauss(0, 900); steps = max(200, 6000 + slow + r.gauss(0, 1500) + 1500 * (day.weekday() == 5)); key = f"{day:%Y-%m-%d}"; m.append(("band", key, "steps", steps))
+            if r.random() < .5 + tie * (6000 - steps) / 4000: m.append(("lake", key, "minutes paddling", r.randint(20, 90))); things.append(("lake", "game", int((day + timedelta(hours=15)).timestamp()), "Canoe", ""))
+        return PAGES["body"](self.person(things, m), {})
+
+    def test_what_goes_together(self):
+        d = self.measured(1, .5); [p] = d["pairs"]; self.assertEqual((p["a"], p["b"], p["title"]), ("steps", "minutes paddling", "Less time paddling on days with more steps")); self.assertGreater(p["low"], p["high"]); self.assertIn(p["title"], self.titles(d))   # the service's own records are the same thing, so they are not a second finding
+        paddle = next(x for x in d["metrics"] if x["name"] == "minutes paddling"); self.assertTrue(paddle["every"]); self.assertLess(paddle["months"][0][1], paddle["typical"])   # days without any count in the months
+        self.assertLessEqual(sum(len(self.measured(s, 0)["pairs"]) for s in range(2, 32)), 4)   # thirty people without a link
 
 
 if __name__ == "__main__": unittest.main()

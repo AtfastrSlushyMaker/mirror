@@ -236,7 +236,9 @@ function fresh(sources) {
 
 export async function home() {
   const d = await get("home"), today = iso(new Date());
-  if (!d.n) return [head("Nothing to show yet", "Mirror draws this page from your own data. Connect a service first."), el("div", { class: "more center" }, el("button", { type: "button", class: "go", text: "Connect a service", onclick: () => go("connect") }))];
+  const button = (text, page) => el("button", { type: "button", class: "go", text, onclick: () => go(page) });
+  if (!d.n && d.measured) return [head(`${num(d.measured)} days measured`, "So far there are only daily measurements, such as steps. Home fills up with a service that keeps what you did, like Google or Instagram."), el("div", { class: "more center" }, button("Open Body and time", "body"), button("Connect a service", "connect"))];
+  if (!d.n) return [head("Nothing to show yet", "Mirror draws this page from your own data. Connect a service first."), el("div", { class: "more center" }, button("Connect a service", "connect"))];
   const two = d.back > .02, days = el("div", { hidden: "" }); before(today).then(n => { if (n) { days.append(n); days.hidden = false; } }).catch(() => {});
   const count = n => { const b = el("b", { class: "roll", text: num(n) }); b.to = n; return b; }, all = count(d.n), on = count(d.days), arrive = () => { for (const b of [all, on]) { b.style.minWidth = b.offsetWidth + "px"; b.shown = 0; roll(b, b.to, 1700); } };   // the totals count up while the picture draws itself
   return [el("div", { class: "front" }, el("div", { class: "says-so" }, el("h1", { text: d.title ? d.title : two ? "What you did, and what came back" : `${num(d.days)} ${d.days === 1 ? "day" : "days"} in one line` }), el("div", { class: "beside" }, el("p", { class: "lead" }, ...two ? ["Above the line is what you did, below it what people and apps sent you. ", ...things(d.n, all), " on ", on, d.days === 1 ? " day." : " days."] : ["Taller means more happened. ", ...things(d.n, all), " in all."]), hour(d.hours, today))), mirror(d, today, arrive), fresh(d.sources), finder(d.find, today)), findings(today, d.find), days, gone(d.lost, today)];

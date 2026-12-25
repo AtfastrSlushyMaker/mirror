@@ -27,25 +27,3 @@ def people(db, a):
         x = max(one, key=lambda x: max(x["sent"] / x["received"], x["received"] / x["sent"])); r = x["sent"] / x["received"]
         if max(r, 1 / r) >= 1.5: told.append((.25 + min(.35, max(r, 1 / r) / 15), f"You write {r:.1f} messages for each one from {x['who']}" if r > 1 else f"{x['who']} writes {1 / r:.1f} messages for each one of yours", f"{x['sent']:,} sent and {x['received']:,} received, the least even of your bigger chats."))
     return {"told": ranked(told), "wide": sorted(wide.items()), "met": met(db), "apps": several, "years": years, "chats": len(top), "top1": sum(sent[:1]) / t, "top5": sum(sent[:5]) / t, "rows": [{**x, "by": [x["by"].get(y, [0, 0]) for y in years], "years": [x["years"][y] for y in years]} for x in top[:30]]}
-
-
-def body(db, a):
-    """Daily measurements, whatever a service kept: their record, usual day, weekday and change over time."""
-    import math
-    from .common import DAYS
-    from .signs import long
-    from .watched import ranked
-    from datetime import date
-    m, out = defaultdict(list), []
-    for name, d, v in db.execute("select name, day, max(value) from metric group by 1,2 order by day"): m[name].append([d, round(v, 1)])
-    weight, shape = m.pop("weight", []), []
-    for k, v in m.items():
-        best, week = max(v, key=lambda x: x[1]), defaultdict(list); typical = round(st.median(x for _, x in v), 1); say = f"{best[1]:,.0f} {k}" if not k.startswith("minutes") else f"{long(best[1] / 60)} {k.removeprefix('minutes ')}"
-        for d, x in v: week[date.fromisoformat(d).weekday()].append(x)
-        shape.append({"name": k, "from": v[0][0], "to": v[-1][0], "days": len(v), "typical": typical, "best": best, "series": v, "week": [[DAYS[w], round(st.median(x), 1)] for w, x in sorted(week.items())] if len(v) >= 56 and len(week) == 7 else []})
-        if len(v) >= 14 and typical and not any(best[0] in t for _, _, t in out): out.append((.35 + min(.4, best[1] / typical / 25), f"{say} in one day", f"Your record, on {{{best[0]}}}. That's {best[1] / typical:.0f} times your usual day, out of {len(v):,} measured days."))
-        if len(v) >= 56 and len(week) == 7:
-            logs = {w: [math.log1p(x) for x in xs] for w, xs in week.items()}; every = [x for xs in logs.values() for x in xs]; z = {w: (st.fmean(x) - st.fmean(every)) / (st.stdev(every) / math.sqrt(len(x))) for w, x in logs.items() if len(x) >= 5 and st.stdev(every)}
-            w = max(z, key=lambda w: abs(z[w]), default=None)
-            if w is not None and abs(z[w]) > 2.9: out.append((.5, f"{['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][w]} is your {'highest' if z[w] > 0 else 'lowest'} day for {k}", f"Usually {st.median(week[w]):,.0f}, against {typical:,.0f} over the whole week."))
-    return {"weight": weight, "metrics": shape, "told": ranked(out)}

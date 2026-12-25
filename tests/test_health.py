@@ -45,6 +45,7 @@ class Health(unittest.TestCase):
         bed = [record(C + "SleepAnalysis", t, t + timedelta(hours=4), "HKCategoryValueSleepAnalysisInBed"), record(C + "SleepAnalysis", t + timedelta(hours=4, minutes=20), t + timedelta(hours=8), "HKCategoryValueSleepAnalysisAsleepCore"), record(C + "SleepAnalysis", t + timedelta(hours=14), t + timedelta(hours=15), "HKCategoryValueSleepAnalysisInBed")]
         self.load([ring("2024-05-03", 0, 0, 0), ring("2024-05-04", 500, 40, 12), ring("2024-05-05", 410, 30, 13), ring("2024-05-06", 390, 30, 13), *bed]); q = lambda k: json.loads(self.db.execute("select value from info where key=?", (k,)).fetchone()[0])
         self.assertEqual(len(q("health_rings")), 3); self.assertEqual([b - a for a, b in q("health_nights")], [8 * 3600]); r = PAGES["fitness"](self.db, {})["rings"]; self.assertEqual((r["full"], r["closed"], r["streak"]), (2, [2, 3, 3], [2, "2024-05-04"] if isinstance(r["streak"], list) else (2, "2024-05-04")))
+        d = PAGES["health"](self.db, {}); self.assertEqual((d["n"], d["workouts"], [w[7] for w in d["weeks"]], d["rings"]), (3, 0, [2, 0], None)); json.dumps(d)
 
     def test_translated_name(self):
         t = datetime(2024, 5, 4, 10); self.assertEqual(self.load([record(Q + "StepCount", t, t, 10)], name="exportation.xml")("select value from metric"), [(10,)])
@@ -62,7 +63,11 @@ class Health(unittest.TestCase):
         self.assertLessEqual(max(v for _, v in d["steps"]), 9000); self.assertEqual([m["best"][1] for m in body["metrics"]], [d["best"][1]])   # two services never add up
         d, _ = self.person(lambda n, r: r.randint(0, 5)); self.assertFalse(any(x["sure"] for x in d["beside"]))   # luck alone says nothing
 
-    def test_empty(self): self.assertEqual(PAGES["fitness"](store.read(self.empty()), {})["n"], 0)
+    def test_service_page(self):
+        t = datetime(2024, 5, 6, 10); self.load([record(Q + "StepCount", t + timedelta(days=i), t + timedelta(days=i), 1000 + (4000 if 14 <= i < 21 else 0)) for i in range(70)] + [record(Q + "FlightsClimbed", t + timedelta(days=i), t + timedelta(days=i), 2) for i in range(70)])
+        d = PAGES["health"](self.db, {}); self.assertEqual((d["n"], d["steps"], d["floors"], len(d["weeks"]), d["weeks"][2][:3]), (70, 98000, 140, 10, ["2024-05-20", 7, 5000])); self.assertEqual({x[0] for x in d["told"]}, {"Your best week had 5,000 steps a day", "You climbed 140 floors"})
+
+    def test_empty(self): self.assertEqual(PAGES["health"](store.read(self.empty()), {})["n"], 0); self.assertEqual(PAGES["fitness"](store.read(self.empty()), {})["n"], 0)
 
     def empty(self):
         tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True); self.addCleanup(tmp.cleanup); w = store.Writer(Path(tmp.name) / "m.db", topics); w.finish(); return Path(tmp.name) / "m.db"

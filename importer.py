@@ -87,8 +87,8 @@ class Importer:
         """What the database has, worked out once per import."""
         stat = self.path.stat(); key = stat.st_mtime_ns, stat.st_size
         if self.kept[0] != key:
-            db = open_db(self.path)
-            try: have = {r[0]: tuple(r)[1:] for r in db.execute("select source, count(*), min(day), max(day), count(distinct kind) from rec group by 1")}; made_up = bool(db.execute("select 1 from info where key='demo'").fetchone())
+            db = open_db(self.path)   # a phone that only counted steps has no records, and still isn't empty
+            try: have = {r[0]: tuple(r)[1:] for q in ("select source, count(*), min(day), max(day), count(distinct name) from metric group by 1", "select source, count(*), min(day), max(day), count(distinct kind) from rec group by 1") for r in db.execute(q)}; made_up = bool(db.execute("select 1 from info where key='demo'").fetchone())
             finally: db.close()
             self.kept = key, (have, made_up, before(self.path)[1], stat.st_mtime)
         return self.kept[1]

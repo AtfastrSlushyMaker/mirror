@@ -35,3 +35,5 @@
   --side:#1a2229;--side-text:#c3ccd4;--side-lift:#33404b;--pill:#e1e5e9;--pill-text:#1a2229;
   --google:#b37600;--messenger:#e43b70;--instagram:#0a85cc;--claude:#b84832;--fifth:#5d0494;--tiktok:#247a54;--x:#43566e;--chatgpt:#3a4b04;--facebook:#4656fa;--discord:#5560c4}
 main[data-theme],.look[data-theme]{color:var(--ink)}
+/* Apple Health borrows the pink of its heart. It never stands next to the others in a graph by service. */
+[data-theme]{--health:var(--messenger)}

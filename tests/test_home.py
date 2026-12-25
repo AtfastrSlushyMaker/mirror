@@ -17,8 +17,8 @@ class Home(unittest.TestCase):
         w.finish(); db = store.read(f); self.addCleanup(db.close); d = PAGES["home"](db, {"today": today} if today else {}); json.dumps(d); return d["today"] if today else d
 
     def test_nothing(self):
-        self.assertEqual(self.person(), {"n": 0}); self.assertIsNone(self.person(today="2026-05-01"))
-        self.assertEqual(self.person(("x", "device_access", "2024-01-01", 1, 5, "phone", "")), {"n": 0})
+        self.assertEqual(self.person(), {"n": 0, "measured": 0}); self.assertIsNone(self.person(today="2026-05-01"))
+        self.assertEqual(self.person(("x", "device_access", "2024-01-01", 1, 5, "phone", "")), {"n": 0, "measured": 0})
 
     def test_two_sides(self):
         d = self.person(("messenger", "dm_sent", "2024-01-01", 1, 60, "Ada", "hello"), ("messenger", "dm_received", "2024-01-01", 1, 40, "Ada", "hi"), ("x", "device_access", "2024-01-01", 1, 9, "", ""))

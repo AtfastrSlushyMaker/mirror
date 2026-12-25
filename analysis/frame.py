@@ -45,9 +45,9 @@ def title(db, start):
 
 def frame(db, read):
     """read(page) gives the answer of another page, which is kept, so nothing is worked out twice."""
-    if not rows(db, "select 1 from rec limit 1"): return {"pages": None}
+    if not rows(db, "select 1 from (select 1 from rec limit 1) union all select 1 from (select 1 from metric limit 1)"): return {"pages": None}
     pages = [NAME.get(p, p) for p, full in FULL.items() if full(read(p))]; did, by, _, _ = busy(db); n = Counter(); [n.update({s: k}) for (_, s), k in by.items()]
-    has = [s for s, in rows(db, "select source from rec group by 1 order by count(*) desc")]; size = Counter(); [size.update({SECTION[k]: v}) for k, v in did.items()]
+    has = [s for s, in rows(db, "select source from (select source, count(*) n from rec group by 1 union all select 'health', 0 from metric where source='health') group by 1 order by max(n) desc")]; size = Counter(); [size.update({SECTION[k]: v}) for k, v in did.items()]
     main = lambda sec: next((s for (x, s), _ in by.most_common() if x == sec), None); top = [s for s, _ in n.most_common()] or has
     return {"pages": pages, "services": sorted(has, key=lambda s: -n[s]), "order": sorted(("People", "Mind", "Watched"), key=lambda s: -size[s]),
             "tint": {k: v for k, v in {"Home": top[0], "Life": top[0], "Habits": top[min(1, len(top) - 1)], "Services": top[0], **{s: main(s) for s in ("People", "Mind", "Watched")}}.items() if v}}

@@ -35,3 +35,5 @@ class Frame(unittest.TestCase):
     def test_empty(self):
         with tempfile.TemporaryDirectory() as tmp:
             f = Path(tmp) / "e.db"; store.Writer(f, topics).finish(); db = store.read(f); self.assertEqual(frame(db, None), {"pages": None}); db.close()
+            f = Path(tmp) / "s.db"; w = store.Writer(f, topics); [w.measure("health", f"2025-{1 + i // 28:02}-{1 + i % 28:02}", "steps", 1000 + 37 * i % 900) for i in range(140)]; w.finish(); db = store.read(f)   # a phone that only counted steps
+            d = frame(db, lambda p: json.loads(json.dumps(PAGES[p](db, {})))); self.assertEqual((sorted(d["pages"]), d["services"], d["tint"]["Home"]), (["body", "fitness"], ["health"], "health")); self.assertEqual(PAGES["home"](db, {}), {"n": 0, "measured": 140}); db.close(); from importer import Importer; self.assertEqual(Importer(f).holds()[0], {"health": (140, "2025-01-01", "2025-05-28", 1)})   # so the demo can't replace it

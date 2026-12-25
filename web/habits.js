@@ -91,10 +91,24 @@ export async function scrolling() {
     note("Time runs from the first to the last video of a session, so the last video itself isn't in it. A session ends after five minutes with nothing new. Every export covers its own dates: a stretch without data is missing data, not rest.")];
 }
 
+// What goes together: one measurement at a time, its high days against its low days.
+function couples(d) {
+  const able = d.metrics.map(m => [m.name, d.pairs.filter(p => p.a === m.name || p.b === m.name)]).filter(([, p]) => p.length); if (!able.length) return d.metrics.some(m => m.days >= 30) && note("Nothing here clearly goes together yet. It takes at least 90 days of two things, and a difference that is more than luck.");
+  const box = el("div", { class: "couples" }), label = k => d.metrics.find(m => m.name === k).label, chips = able.map(([k]) => el("button", { type: "button", class: "chip", text: label(k), onclick: () => draw(k) }));
+  function draw(k) {
+    const used = new Set(), list = able.find(([n]) => n === k)[1].filter(p => { const id = p.when + p.groups[p.a === k ? 1 : 0]; return !used.has(id) && used.add(id); });   // steps and distance would say the same thing twice
+    chips.forEach((c, i) => c.setAttribute("aria-pressed", able[i][0] === k));
+    box.replaceChildren(...list.map(p => { const low = p.b === "start" ? Math.min(p.low, p.high) - 1 : 0, top = Math.max(p.low, p.high) - low || 1, ends = p.split ? ["Without", "With"] : p.a === "start" ? ["Early", "Late"] : p.a === "length" ? ["Short", "Long"] : ["Least", "Most"], row = (text, v, w, c) => el("div", { class: c }, el("span", { text }), el("i", {}, el("b", { style: { width: (v - low) / top * 100 + "%" } })), el("em", { text: w }));
+      return el("article", {}, el("h3", { text: p.title }), row(ends[0], p.low, p.words[0], "low"), row(ends[1], p.high, p.words[1], "high"), el("p", { class: "dim" }, `${num(p.n)} days, ${Math.abs(p.r) < .2 ? "a weak link" : Math.abs(p.r) < .4 ? "a clear link" : "a strong link"}. `, link("See one of those days", () => openDay(p.day)))); })); reveal(box);
+  }
+  draw(able.reduce((a, b) => b[1].length > a[1].length ? b : a)[0]);
+  return part("What goes together", "Every measurement against the others, against the hours of what you did, and against the nights before and after. Each day is compared with the same weekday in the weeks around it. Only links that are more than luck and hold in both halves of the time are shown. None of this says which one leads to the other.", chips.length > 1 && el("div", { class: "which", role: "group", "aria-label": "Measurement" }, chips), box);
+}
+
 export async function body() {
-  const d = await get("body"), months = s => { const m = {}; for (const [day, v] of s) (m[day.slice(0, 7)] ??= []).push(v); return Object.entries(m).map(([k, v]) => [k, Math.round(v.reduce((a, b) => a + b, 0) / v.length * 10) / 10]); };
+  const d = await get("body"), around = couples(d);
   if (!d.metrics.length && !d.weight.length) return [head("Body and time", "No daily measurements in your data. Apple Health has steps, distance and exercise, and a Google export with Fit in it has steps, distance and weight.")];
-  return [open(d.told, ["Body and time", "Daily measurements, averaged by month."]), trail(d.metrics), rest(d.told), el("div", { class: "two" }, d.metrics.map(m => { const s = months(m.series); return part(nice(m.name), `${num(m.days)} days, ${date(m.from)} to ${date(m.to)}. Usually ${num(m.typical < 100 ? m.typical : Math.round(m.typical))}, averaged here by month.`, columns(s.map(x => x[0]), [[nice(m.name), DATA, s.map(x => x[1])]], { h: 220, pick: i => about({ from: `${s[i][0]}-01`, to: `${s[i][0]}-31` }) }), m.week.length > 0 && el("div", { class: "under" }, el("h3", { text: "A usual day, by weekday" }), bars(m.week.map(([k, v]) => [k, [v]]))), link(`Open the best day, ${date(m.best[0])}`, () => openDay(m.best[0]), "link")); }),
+  return [open(d.told, ["Body and time", "Daily measurements, averaged by month."]), trail(d.metrics), rest(d.told), around, el("div", { class: "two" }, d.metrics.map(m => { const s = m.months; return part(nice(m.name), `${num(m.days)} days, ${date(m.from)} to ${date(m.to)}. Usually ${num(m.typical < 100 ? m.typical : Math.round(m.typical))}, ${m.every ? "on a day with any. Here it is averaged over every day of the month, also those without" : "averaged here by month"}.`, columns(s.map(x => x[0]), [[nice(m.name), DATA, s.map(x => x[1])]], { h: 220, pick: i => about({ from: `${s[i][0]}-01`, to: `${s[i][0]}-31` }) }), m.week.length > 0 && el("div", { class: "under" }, el("h3", { text: "A usual day, by weekday" }), bars(m.week.map(([k, v]) => [k, [v]]))), link(`Open the best day, ${date(m.best[0])}`, () => openDay(m.best[0]), "link")); }),
     d.weight.length > 0 && part("Weight entries", null, table(["Day", "kg"], d.weight.map(([day, kg]) => [link(date(day), () => openDay(day)), kg])))), note("These come from the services themselves and stay on this computer.")];
 }
 
