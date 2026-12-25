@@ -125,6 +125,7 @@ export async function connect() {
     clock.textContent = d.took && real ? `Last import: ${new Date(d.updated * 1000).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}, took ${time(d.took)}` : ""; clock.hidden = !clock.textContent;
     keep(folder, [d.folder, d.there, changing, !!run], () => {
       const put = el("input", { type: "text", value: d.folder, "aria-label": "Path of the folder", spellcheck: "false", autocomplete: "off", onkeydown: e => { if (e.key === "Enter") send("/api/folder", { folder: put.value }); if (e.key === "Escape") { changing = false; draw(); } } });
+      if (d.docker) return [el("p", { class: "where" }, el("b", { text: "In Docker" }), note("Files you pick are copied into the volume Mirror was started with. They stay there when you update Mirror."))];
       return [el("p", { class: "where" }, el("b", { text: d.folder }), note("Files you pick are copied here. You can also put them here yourself, zipped or not, and this page will notice.")), !run && el("div", { class: "doing" }, d.there && button("Open", () => send("/api/open")), button(changing ? "Keep this one" : "Change", () => { changing = !changing; draw(); folder.querySelector("input")?.select(); })),
         changing && !run && el("div", { class: "pick-one" }, button("Browse", () => send("/api/folder")), put, button("Use this path", () => send("/api/folder", { folder: put.value })))];
     });

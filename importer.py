@@ -3,7 +3,7 @@ import filecmp, json, os, re, shutil, subprocess, sys, threading, time
 from pathlib import Path
 import sources
 from cli import before, stamp
-from config import DATA, DB, remember
+from config import DATA, DB, DOCKER, remember, zone
 from sources.later import LATER, NICE, look, unzipped
 from store import read as open_db
 
@@ -120,7 +120,7 @@ class Importer:
             else: state = "in" if n and max(top["made"], top["saved"]) <= changed else "new"   # imported before Mirror kept a note of it
             out.append({"name": s, "found": bool(top), "state": state, "export": top, "copies": len(exports), "trouble": bad, "through": next((w for w in ways if found.get(w)), None) if not top else None, "records": n, "first": a, "last": b, "kinds": kinds, "how": m.HOW, "changed": None if last.get("first") else last.get("changes", {}).get(s, [0, None])[1], "failed": last.get("failed", {}).get(s), "missed": readers.get(s, {}).get("missed", 0)})
         known = {s["name"] for s in out}
-        return {"demo": made_up, "empty": not have, "folder": str(self.folder), "there": self.folder.is_dir(), "updated": changed, "took": last.get("seconds"), "state": self.state, "lines": self.lines[-60:], "run": self.going(), "services": out,
+        return {"demo": made_up, "empty": not have, "folder": str(self.folder), "there": self.folder.is_dir(), "docker": DOCKER, "zone": zone(), "updated": changed, "took": last.get("seconds"), "state": self.state, "lines": self.lines[-60:], "run": self.going(), "services": out,
                 "other": [o for o in other if o["service"] not in known], "later": [{"name": s, "how": h, "found": any(o["service"] == s and o["what"] == "later" for o in other)} for s, h in LATER.items() if s not in known]}
 
     def choose(self, said=None):

@@ -1,0 +1,11 @@
+# Only what the Dockerfile copies. Everything else stays out, above all local/ and exports.
+*
+!LICENSE
+!NOTICE
+!*.py
+!countries.json
+!logos.json.gz
+!analysis/*.py
+!sources/*.py
+!web/*
+**/__pycache__

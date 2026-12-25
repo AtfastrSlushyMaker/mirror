@@ -2,13 +2,41 @@
 
 Google, Instagram, Discord and the others will give you a copy of everything they keep about you. It arrives as zips that nobody opens. Mirror turns them into a website about your life that you can click through.
 
-It runs on your own computer, needs nothing but Python, and works everything out with plain calculations. There is no account, no cloud and no AI.
+It runs on your own computer, needs only Python or Docker, and works everything out with plain calculations. There is no account, no cloud and no AI.
 
 ![A tour of Mirror: years of searches and messages as a stream, every day on a spiral, songs as a record, days sorted by kind, and a graph of what belongs together](docs/tour.webp)
 
 *Everything in these pictures is made up.*
 
 ## Try it in a minute
+
+### With Docker
+
+```
+docker run -d --name mirror -p 127.0.0.1:8738:8738 -v mirror:/data malekbsaissa/mirror
+```
+
+Open http://localhost:8738 and press **Try it with made-up data** to look around without any files of your own. The image works on Intel, AMD and ARM, so also on Macs with an Apple chip.
+
+Keep `127.0.0.1` in the command. Without it, others on your network could reach your data.
+
+<details>
+<summary>Stop, start again, update or remove it</summary>
+
+`docker stop mirror` and `docker start mirror` pause it and bring it back. To update, run these two and then the command from above again:
+
+```
+docker pull malekbsaissa/mirror
+docker rm -f mirror
+```
+
+Your data is in the volume `mirror`, so it stays. `docker volume rm mirror` deletes it for good, after `docker rm -f mirror`.
+
+Mirror takes the time zone from the first browser that opens it. To choose another, add `-e TZ=Europe/Paris` to the first command.
+
+</details>
+
+### With Python
 
 You need [Python](https://www.python.org/downloads/) 3.11 or newer. There is nothing else to install.
 
@@ -18,7 +46,7 @@ cd mirror
 python cli.py serve
 ```
 
-Open http://127.0.0.1:8738 and press **Try it with made-up data** to look around without any files of your own.
+Open http://127.0.0.1:8738.
 
 On Windows you can also download the zip from the green **Code** button, unpack it and double-click `start.cmd`.
 
@@ -62,7 +90,7 @@ One service is enough to start. To update later, press **Update** and pick the n
 
 - **It stays on your computer.** Only this computer can open the site, and it loads nothing from the internet, not even the map.
 - **One exception, off by default.** The setting **Look up logos online** asks Wikidata and DuckDuckGo about names that have no logo yet, such as a game or a company. It never asks about the people you talk to.
-- **Your exports are only read.** What Mirror takes from them goes into `mirror.db`, in the folder `Mirror` in your home folder. `mirror-pages.db` beside it holds finished pages.
+- **Your exports are only read.** What Mirror takes from them goes into `mirror.db`, in the folder `Mirror` in your home folder, or in the Docker volume. `mirror-pages.db` beside it holds finished pages.
 - **Some things are left out.** Passwords and tokens with a label are masked, and searches with adult words are not stored. From Apple Health it only takes steps, distance, floors, rings, workouts and nights, never heart, cycle, medicine or medical records.
 
 > [!WARNING]
@@ -79,7 +107,7 @@ Mirror counts, compares and tests. It never asks a language model what your life
 
 ## Make it yours
 
-Settings has themes, backgrounds and motion. A few files in the folder `local/` go further, and none of them ever reach GitHub:
+Settings has themes, backgrounds and motion. A few files in the folder `local/` (`/data/local` in Docker) go further, and none of them ever reach GitHub:
 
 | File | What it does |
 | --- | --- |
@@ -93,7 +121,7 @@ All but `cities.json` work from the next import on.
 ## Something doesn't work?
 
 - **A file isn't recognised.** Services change their exports now and then. [Open an issue](https://github.com/AtfastrSlushyMaker/mirror/issues) with the name of the service and the names of the files inside the zip. **Never attach the files themselves.**
-- **macOS and Linux.** Mirror was built and tested on Windows. It should run on the others too, but nobody has tried yet, so a report is welcome.
+- **macOS and Linux.** Mirror was built on Windows. The tests also pass on Linux. Nobody has tried it on a Mac yet, so a report is welcome.
 - **The first page is slow after an import.** Mirror works everything out once, then keeps it.
 
 Want to add a service, a page or a language? See [CONTRIBUTING.md](CONTRIBUTING.md).

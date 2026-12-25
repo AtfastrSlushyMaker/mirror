@@ -1,5 +1,5 @@
 """Private site for this computer only. The database is opened read-only."""
-import json, re
+import json, re, signal
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
@@ -8,7 +8,9 @@ import logofind
 import logos
 import sqlpage
 from analysis import PAGES
+from analysis.common import offset
 from analysis.frame import frame
+from config import DOCKER, zone
 from importer import Importer
 from saved import Answers
 from store import PHOTOS, Writer, photo
@@ -30,9 +32,12 @@ def make(path, port=PORT, keep=False):
     answers, importer = Answers(path, {**PAGES, "frame": lambda db, a: frame(db, lambda name: json.loads(answers.get(name, {})))}, keep), Importer(path); answer, finder = answers.get, logofind.Finder(path)
 
     class Handler(BaseHTTPRequestHandler):
+        def ours(self):
+            """Asked for by this computer's own address, so no other website can reach it under a name of its own. Docker may give it another port."""
+            p = r"\d{1,5}" if DOCKER else str(self.server.server_address[1]); return bool(re.fullmatch(rf"(127\.0\.0\.1|localhost):{p}", self.headers.get("Host") or ""))
+
         def do_GET(self):
-            p = self.server.server_address[1]
-            if self.headers.get("Host") not in (f"127.0.0.1:{p}", f"localhost:{p}"): return self.reply(403, b"Forbidden", "text/plain")
+            if not self.ours(): return self.reply(403, b"Forbidden", "text/plain")
             u = urlsplit(self.path); args = {k: v[0] for k, v in parse_qs(u.query).items()}; name = u.path.removeprefix("/api/")
             if u.path == "/cities.json": return self.reply(200, json.dumps(geo.cities(), ensure_ascii=False).encode(), "application/json")
             if u.path in FILES: f, kind = FILES[u.path]; return self.reply(200, (WEB / f).read_bytes(), kind)
@@ -45,7 +50,7 @@ def make(path, port=PORT, keep=False):
 
         def do_POST(self):
             """The buttons on the Connect page. Only this site's own pages can press them."""
-            p = self.server.server_address[1]; host = self.headers.get("Host"); n = self.headers.get("Content-Length") or "0"; n = int(n) if n.isdigit() else 0; here = host in (f"127.0.0.1:{p}", f"localhost:{p}") and self.headers.get("Origin") == f"http://{host}"
+            host = self.headers.get("Host"); n = self.headers.get("Content-Length") or "0"; n = int(n) if n.isdigit() else 0; here = self.ours() and self.headers.get("Origin") == f"http://{host}"
             if here and self.path.startswith("/api/add?"):   # a whole export, which can be gigabytes, so it goes straight to the disk
                 said = {k: v[0] for k, v in parse_qs(urlsplit(self.path).query).items()}; made = said.get("made", ""); name, wrong = importer.take(said.get("service"), said.get("name", ""), n, int(made) / 1000 if made.isdigit() and len(made) < 15 else None, self.rfile.read)
                 if wrong: self.close_connection = True
@@ -64,6 +69,8 @@ def make(path, port=PORT, keep=False):
             elif self.path == "/api/check" and str(said.get("service")) in {m.LABEL for m in discover()}: return self.reply(200, json.dumps(importer.check(said["service"], [str(x) for x in said.get("files") or ()]), ensure_ascii=False).encode(), "application/json")
             elif self.path == "/api/logos": return self.reply(200, json.dumps(logos.answer(said), ensure_ascii=False, separators=(",", ":")).encode(), "application/json")
             elif self.path == "/api/logos/online": return self.reply(200, json.dumps(finder.answer(said), ensure_ascii=False).encode(), "application/json")   # only sent while the setting is on
+            elif self.path == "/api/zone": zone(str(said.get("zone"))); offset.cache_clear()
+            elif DOCKER and self.path in ("/api/open", "/api/folder"): wrong = "In Docker, Mirror keeps your files in its volume."
             elif self.path == "/api/open": wrong = importer.open()
             elif self.path == "/api/folder": wrong = importer.choose(said.get("folder"))
             else: return self.reply(404, b"Not found", "text/plain")
@@ -93,12 +100,13 @@ def make(path, port=PORT, keep=False):
 
         def log_message(self, *a): pass
     class Server(ThreadingHTTPServer): request_queue_size = 128   # a page asks for many things at once, and five waiting is the default
-    server = Server(("127.0.0.1", port), Handler); importer.after = lambda: answers.warm(SLOW)
+    server = Server(("0.0.0.0" if DOCKER else "127.0.0.1", port), Handler); importer.after = lambda: answers.warm(SLOW)
     if keep: answers.warm(SLOW)
     return server
 
 
 def run(path, port=PORT):
+    zone(); signal.signal(signal.SIGTERM, signal.default_int_handler)   # docker stop asks this way
     if not Path(path).is_file():   # a first visit: an empty database, and the site opens on the Connect page
         Path(path).parent.mkdir(parents=True, exist_ok=True); Writer(path, topics).finish()
     print(f"Mirror is at http://127.0.0.1:{port} (Ctrl+C to stop)", flush=True)

@@ -54,7 +54,7 @@ export const settings = pages => async () => {
       moved > 0 && row("Relationships", "You moved people to a different group by hand.", undo))),
     part("Your data", null, el("div", { class: "settings" },
       row(d.empty ? "Nothing imported yet" : `${num(services.reduce((n, s) => n + s.records, 0))} records`, d.empty ? "Connect a service, or try Mirror with made-up data." : `${d.demo ? "Made-up data" : services.map(s => nice(s.name)).join(", ")}. Imported ${date(new Date(d.updated * 1000).toLocaleDateString("en-CA"))}.`, el("button", { type: "button", class: "go", text: d.empty ? "Connect a service" : "Import and services", onclick: () => go("connect") })),
-      row("Where it is", "Your exports and Mirror's database are both in this folder.", el("p", { class: "folder", text: d.folder })),
-      row("Who can see it", `${kept("logos") === "online" ? "Mirror runs on this computer. The only thing it sends out is names without a logo, while the online lookup is on." : "Mirror runs on this computer and sends nothing out."} The database isn't encrypted, so anyone who can open this folder can read it. A locked or encrypted disk protects it.`))),
+      row("Where it is", `Your exports and Mirror's database are both in this ${d.docker ? "Docker volume" : "folder"}.`, el("p", { class: "folder", text: d.docker ? "In Docker" : d.folder })),
+      row("Who can see it", `${kept("logos") === "online" ? "Mirror runs on this computer. The only thing it sends out is names without a logo, while the online lookup is on." : "Mirror runs on this computer and sends nothing out."} The database isn't encrypted, so anyone who can open this ${d.docker ? "volume" : "folder"} can read it. A locked or encrypted disk protects it.`))),
     el("div", { class: "settings last" }, row("Start over", "Puts the choices on this page back to how they were. Your data isn't touched.", reset))];
 };

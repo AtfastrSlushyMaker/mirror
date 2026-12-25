@@ -13,6 +13,8 @@ python -m unittest               runs the tests
 
 Restart the server after a change in Python or a new file in `web/`. Other changes in `web/` only need a reload.
 
+To build the Docker image for both kinds of processor: `docker buildx build --platform linux/amd64,linux/arm64 -t NAME .` The `.dockerignore` only lets in what the app needs, so a new folder has to be added there and in the `Dockerfile`.
+
 ## Where things are
 
 | Folder or file | What it holds |

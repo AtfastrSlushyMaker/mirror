@@ -44,7 +44,9 @@ function shape(f) {
   VIEW = Object.fromEntries(["Home", "Life", ...f.order, "Habits", "Services", "Data", "Settings"].map(s => [s, keep(s, s === "Services" ? f.services : undefined)]).filter(([, p]) => Object.keys(p).length));
   for (const [s, c] of Object.entries(f.tint)) TINT[s] = c; chart(VIEW, TINT); menu(VIEW, LINE, TINT, Object.fromEntries(Object.entries(PAGES).filter(([k]) => k !== "about" && !shows(k))));
 }
-const here = await fetch("/api/services").then(r => r.json()).catch(() => ({})); let turn = 0, section = "Life";
+const here = await fetch("/api/services").then(r => r.json()).catch(() => ({}));
+if (here.docker && !here.zone) await fetch("/api/zone", { method: "POST", body: JSON.stringify({ zone: Intl.DateTimeFormat().resolvedOptions().timeZone }) }).catch(() => 0);   // a container has no clock of its own
+let turn = 0, section = "Life";
 const TINT = { Home: "google", Life: "google", People: "messenger", Mind: "fifth", Habits: "instagram", Watched: "claude", Services: "tiktok", Data: "rest", Settings: "rest" };   // the color of each section, in the scene behind the pages and in links to them
 $("mark").prepend(mirror());
 
