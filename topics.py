@@ -72,7 +72,7 @@ def anywhere(*patterns):
 
 ANY, EACH = anywhere(*TOPICS.values()), [anywhere(p) for p in TOPICS.values()]
 # Things said to other people are not sorted: a chat message is too short to say what it is about.
-SKIP = {"dm_sent", "dm_received", "chat_sent", "server_message", "bot_command", "voice_chat", "server_join", "server_leave", "device_access", "auto_search"}
+SKIP = {"dm_sent", "dm_received", "chat_sent", "server_message", "bot_command", "voice_chat", "server_join", "server_leave", "device_access", "auto_search", "workout"}
 
 
 def topics(kind, who, text, tags=()):

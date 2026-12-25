@@ -65,7 +65,7 @@ class Look(Base):
         """Renamed, in a folder of its own, wrapped in a folder, or unzipped: found all the same, and only by its own service."""
         post, chat = "window.YTD.tweets.part0 = []", [{"mapping": {}}]
         inside = {"google": {"Takeout/My Activity/Search/MyActivity.json": []}, "facebook": {"your_facebook_activity/messages/inbox/a_1/message_1.json": {}}, "instagram": {"your_instagram_activity/likes/liked_posts.json": []}, "messenger": {"export_report.json": {}, "Sam_1.json": {}},
-                  "tiktok": {"user_data_tiktok.json": {}}, "x": {"data/tweets.js": post, "data/account.js": post}, "chatgpt": {"conversations.json": chat, "chat.html": "x"}, "claude": {"conversations.json": [], "users.json": []}, "discord": {"Messages/index.json": {}, "Account/user.json": {}}}
+                  "tiktok": {"user_data_tiktok.json": {}}, "x": {"data/tweets.js": post, "data/account.js": post}, "health": {"apple_health_export/export.xml": "<HealthData/>", "apple_health_export/export_cda.xml": "<x/>"}, "chatgpt": {"conversations.json": chat, "chat.html": "x"}, "claude": {"conversations.json": [], "users.json": []}, "discord": {"Messages/index.json": {}, "Account/user.json": {}}}
         self.assertEqual(set(inside), {m.LABEL for m in sources.discover()})
         def seen(at): return {m.LABEL for m in sources.discover() if m.find(at)}
         for s, files in inside.items():

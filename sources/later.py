@@ -10,7 +10,7 @@ SIGNS = (("spotify", re.compile(r"Streaming_?History.*\.json$", re.I)),)
 PAGES = (("facebook", re.compile(r"(?:^|/)your_facebook_activity/.+\.html$")), ("instagram", re.compile(r"(?:^|/)your_instagram_activity/.+\.html$")), ("google", re.compile(r"/MyActivity\.html$")), ("tiktok", re.compile(r"(?:^|/)(?:user_data(?:_tiktok)?|Watch History|Browsing History)\.txt$")))
 PHOTOS = (("facebook", re.compile(r"(?:^|/)your_facebook_activity/")), ("instagram", re.compile(r"(?:^|/)(?:your_instagram_activity|media/(?:posts|stories|reels|other|profile))/")))   # the parts of a big export that hold no words
 PARTLY = re.compile(r"\.(?:crdownload|part|partial|download|opdownload|tmp)$", re.I)
-NICE = {"google": "Google", "facebook": "Facebook", "instagram": "Instagram", "tiktok": "TikTok", "messenger": "Messenger", "x": "X", "chatgpt": "ChatGPT", "claude": "Claude", "discord": "Discord", "spotify": "Spotify"}
+NICE = {"google": "Google", "facebook": "Facebook", "instagram": "Instagram", "tiktok": "TikTok", "messenger": "Messenger", "x": "X", "chatgpt": "ChatGPT", "claude": "Claude", "discord": "Discord", "health": "Apple Health", "spotify": "Spotify"}
 # Names each service gives its files, for saying whose download is broken when it can't be opened.
 CALLED = (("google", "takeout-"), ("facebook", "facebook-"), ("instagram", "instagram-"), ("tiktok", "tiktok_data"), ("x", "twitter-"), ("claude", "conversations-"), ("discord", "package"), ("spotify", "my_spotify_data"))
 

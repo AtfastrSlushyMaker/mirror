@@ -93,7 +93,7 @@ export async function scrolling() {
 
 export async function body() {
   const d = await get("body"), months = s => { const m = {}; for (const [day, v] of s) (m[day.slice(0, 7)] ??= []).push(v); return Object.entries(m).map(([k, v]) => [k, Math.round(v.reduce((a, b) => a + b, 0) / v.length * 10) / 10]); };
-  if (!d.metrics.length && !d.weight.length) return [head("Body and time", "No daily measurements in your data. A Google export with Fit in it has steps, distance and weight.")];
+  if (!d.metrics.length && !d.weight.length) return [head("Body and time", "No daily measurements in your data. Apple Health has steps, distance and exercise, and a Google export with Fit in it has steps, distance and weight.")];
   return [open(d.told, ["Body and time", "Daily measurements, averaged by month."]), trail(d.metrics), rest(d.told), el("div", { class: "two" }, d.metrics.map(m => { const s = months(m.series); return part(nice(m.name), `${num(m.days)} days, ${date(m.from)} to ${date(m.to)}. Usually ${num(m.typical < 100 ? m.typical : Math.round(m.typical))}, averaged here by month.`, columns(s.map(x => x[0]), [[nice(m.name), DATA, s.map(x => x[1])]], { h: 220, pick: i => about({ from: `${s[i][0]}-01`, to: `${s[i][0]}-31` }) }), m.week.length > 0 && el("div", { class: "under" }, el("h3", { text: "A usual day, by weekday" }), bars(m.week.map(([k, v]) => [k, [v]]))), link(`Open the best day, ${date(m.best[0])}`, () => openDay(m.best[0]), "link")); }),
     d.weight.length > 0 && part("Weight entries", null, table(["Day", "kg"], d.weight.map(([day, kg]) => [link(date(day), () => openDay(day)), kg])))), note("These come from the services themselves and stay on this computer.")];
 }

@@ -132,7 +132,7 @@ def daily(db):
     """{name: {day number: value}} for everything the page compares, plus how late the night before went."""
     from .rest import quiet
     number = lambda s: (date.fromisoformat(s) - EPOCH).days; out = {k: {number(d): n for d, n in db.execute(f"select day, count(*) from rec where {w} group by 1")} for k, (w, _) in SERIES.items()}
-    late = {d + 1: v[1] for d, v in quiet(minutes(db)).items()}; steps = {number(d): v for d, v in db.execute("select day, sum(value) from metric where name='steps' group by 1")}
+    late = {d + 1: v[1] for d, v in quiet(minutes(db)).items()}; steps = {number(d): v for d, v in db.execute("select day, max(value) from metric where name='steps' group by 1")}
     return {k: v for k, v in out.items() if len(v) >= 60}, late, steps
 
 

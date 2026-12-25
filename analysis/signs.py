@@ -15,7 +15,7 @@ EPOCH = date(1970, 1, 1)
 def app(source, kind): return "youtube" if source == "google" and kind in TUBE else source
 
 
-def called(s): return {"youtube": "YouTube", "tiktok": "TikTok", "chatgpt": "ChatGPT", "google": "Google"}.get(s, s[:1].upper() + s[1:])
+def called(s): return {"youtube": "YouTube", "tiktok": "TikTok", "chatgpt": "ChatGPT", "google": "Google", "health": "Apple Health"}.get(s, s[:1].upper() + s[1:])
 
 
 def iso(d): return str(EPOCH + timedelta(d))

@@ -13,6 +13,7 @@ from .joined import chapters, kinds, passed, reflexes
 from .across import asking, taste
 from .life import body, people
 from .meanwhile import meanwhile
+from .fitness import fitness
 from .pictures import photos, pictures
 from .profile import profile
 from .relations import relations
@@ -22,4 +23,4 @@ from .story import day, life, places
 from .travel import travel
 from .watched import channels, games, songs
 
-PAGES = {"home": home, "chapters": chapters, "reflexes": reflexes, "kinds": kinds, "meanwhile": meanwhile, "passed": passed, "travel": travel, "groups": groups, "facebook": facebook, "discord": discord, "games": games, "channels": channels, "songs": songs, "asking": asking, "taste": taste, "graph": graph, "wrapped": wrapped, "scrolling": scrolling, "algorithm": algorithm, "relations": relations, "sleep": sleep, "attention": attention, "curious": curious, "companies": companies, "life": life, "day": day, "photos": photos, "pictures": pictures, "connect": connect, "trails": lambda db, a: {"trails": trails(db, a, 24)}, "places": places, "options": options, "profile": profile, "evolution": evolution, "explore": explore, "days": days, "drift": drift, "eras": eras, "rhythm": rhythm, "links": links, "people": people, "body": body, "records": records, "tiktok": tiktok, "x": x, "chatgpt": chatgpt, "claude": claude, "google": google, "instagram": instagram, "messenger": messenger}
+PAGES = {"home": home, "chapters": chapters, "reflexes": reflexes, "kinds": kinds, "meanwhile": meanwhile, "fitness": fitness, "passed": passed, "travel": travel, "groups": groups, "facebook": facebook, "discord": discord, "games": games, "channels": channels, "songs": songs, "asking": asking, "taste": taste, "graph": graph, "wrapped": wrapped, "scrolling": scrolling, "algorithm": algorithm, "relations": relations, "sleep": sleep, "attention": attention, "curious": curious, "companies": companies, "life": life, "day": day, "photos": photos, "pictures": pictures, "connect": connect, "trails": lambda db, a: {"trails": trails(db, a, 24)}, "places": places, "options": options, "profile": profile, "evolution": evolution, "explore": explore, "days": days, "drift": drift, "eras": eras, "rhythm": rhythm, "links": links, "people": people, "body": body, "records": records, "tiktok": tiktok, "x": x, "chatgpt": chatgpt, "claude": claude, "google": google, "instagram": instagram, "messenger": messenger}

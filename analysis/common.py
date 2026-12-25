@@ -8,7 +8,7 @@ GROUPS = {"year": "year", "month": "month", "hour": "hour", "weekday": "wd", "so
 
 # What the owner did, on any service. Everything else was shown or sent to them, or happened on its own. A new kind of action goes here.
 DONE = ("search", "image_search", "image_view", "video_search", "ai_search", "ai_prompt", "assistant", "map_search", "store_search", "profile_search", "lens", "visit", "watch", "song", "game", "directions", "install", "purchase", "notebook",
-        "dm_sent", "chat_sent", "server_message", "bot_command", "call", "voice_chat", "server_join", "server_leave", "reaction", "comment", "live_chat", "comment_like", "post_like", "post_saved", "story_like", "story_post", "story_answer", "instant", "video_like", "video_dislike", "vote", "subscribe", "playlist_add", "follow", "unfollow", "profile_change", "place_saved", "place_review", "ad_click", "live_watch", "series_watch", "post", "repost")
+        "dm_sent", "chat_sent", "server_message", "bot_command", "call", "voice_chat", "server_join", "server_leave", "reaction", "comment", "live_chat", "comment_like", "post_like", "post_saved", "story_like", "story_post", "story_answer", "instant", "video_like", "video_dislike", "vote", "subscribe", "playlist_add", "follow", "unfollow", "profile_change", "place_saved", "place_review", "ad_click", "live_watch", "series_watch", "post", "repost", "workout")
 AWAKE = DONE + ("tiktok_watch",)   # signs of being awake: a TikTok only makes way for the next one when it is swiped
 NOBODY = ("", "Unknown Discord user", "Notes to self", "Facebook user", "Instagram User", "Instagram user")   # deleted accounts share one name, so they are not one person
 BEEN = ("device", "home", "work", "guess")   # places the owner was at, not places looked at on a map

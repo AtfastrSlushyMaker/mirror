@@ -133,8 +133,8 @@ export function opening(kind, art, { n, start = 0, name, text, at, show, say }) 
   art.addEventListener("pointerdown", e => { if (e.button) return; const to = at(e, true, now); if (to === undefined) return; put(to); art.setPointerCapture(e.pointerId); }); art.addEventListener("pointermove", e => { if (e.buttons && art.hasPointerCapture(e.pointerId)) put(at(e, false, now)); });
   put(start); return el("section", { class: `opening ${kind}` }, reveal(art), el("div", {}, said, pick, note(text)));
 }
-const inside = (art, e) => { const m = (art.querySelector(".origin") ?? art).getScreenCTM(); return [(e.clientX - m.e) / m.a, (e.clientY - m.f) / m.d]; };
-const closest = (points, x, y) => { let best = 0, far = Infinity; points.forEach((p, i) => { const d = (p[0] - x) ** 2 + (p[1] - y) ** 2; if (d < far) { far = d; best = i; } }); return best; };
+export const inside = (art, e) => { const m = (art.querySelector(".origin") ?? art).getScreenCTM(); return [(e.clientX - m.e) / m.a, (e.clientY - m.f) / m.d]; };
+export const closest = (points, x, y) => { let best = 0, far = Infinity; points.forEach((p, i) => { const d = (p[0] - x) ** 2 + (p[1] - y) ** 2; if (d < far) { far = d; best = i; } }); return best; };
 
 // X: its guesses about you, laid out as its own letter. One stroke is what your records mention, the other is what they don't.
 export function guesses(d) {

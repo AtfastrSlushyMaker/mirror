@@ -4,6 +4,8 @@ import { el, nice, stain, svg } from "./ui.js";
 
 const GOOGLE = [["#EA4335", "M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"], ["#4285F4", "M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"],
   ["#FBBC05", "M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"], ["#34A853", "M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"]];
+const HEART = "M15.300 16.900c-3.500-2.500-5.300-4.500-5.300-6.800 0-1.800 1.350-3.100 2.950-3.100.95 0 1.800.45 2.350 1.200.55-.75 1.400-1.200 2.350-1.200 1.600 0 2.950 1.300 2.950 3.100 0 2.300-1.800 4.300-5.300 6.800Z"; let tiles = 0;   // Apple Health: a white tile with its heart
+const health = size => { const id = `health${++tiles}`; return svg("svg", { class: "logo", viewBox: "0 0 24 24", width: size, height: size, role: "img", "aria-label": "Apple Health" }, svg("linearGradient", { id, x1: 0, x2: 0, y1: 0, y2: 1 }, svg("stop", { offset: 0, "stop-color": "#ff61ad" }), svg("stop", { offset: 1, "stop-color": "#ff2616" })), svg("rect", { x: .5, y: .5, width: 23, height: 23, rx: 5.4, fill: "#fff", stroke: "#0002" }), svg("path", { d: HEART, fill: `url(#${id})`, transform: "translate(-3.6 -3) scale(1.15)" })); };
 // Google is many products, and Instagram's export includes Threads, so a kind of record can have a logo of its own.
 const PRODUCT = { google: { watch: "youtube", video_ad: "youtube", video_like: "youtube", video_dislike: "youtube", video_search: "youtube", subscribe: "youtube", playlist_add: "youtube", comment: "youtube", live_chat: "youtube", comment_like: "youtube", vote: "youtube", map_search: "maps", map_view: "maps", directions: "maps", place_saved: "maps", place_review: "maps",
   install: "play", purchase: "play", store_search: "play", game: "play", ai_prompt: "gemini", notebook: "notebooklm" }, instagram: { thread_shown: "threads" } };
@@ -15,7 +17,7 @@ const draw = (name, label, size) => {
 const has = k => k === "google" || k in MARKS;
 
 export const logo = (service, size = 20, kind = "") => {
-  const name = PRODUCT[service]?.[kind] ?? service;
+  if (service === "health") return health(size); const name = PRODUCT[service]?.[kind] ?? service;
   return has(name) ? draw(name, nice(name), size) : svg("svg", { class: "logo", viewBox: "0 0 24 24", width: size, height: size, role: "img", "aria-label": nice(service) }, svg("circle", { cx: 12, cy: 12, r: 11, style: { fill: stain(service) } }), svg("text", { x: 12, y: 16.5, "text-anchor": "middle", style: { fill: "#fff", "font-size": "13px", "font-weight": 700 }, text: nice(service)[0] }));
 };
 export const brand = (name, size = 20, kind = "brand") => { const n = name.toLowerCase().trim(), k = ALSO[n] ?? n; return has(k) ? draw(k, "", size) : mark(name, kind, size); };

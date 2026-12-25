@@ -44,7 +44,7 @@ def curious_told(new, holes, found):
     return ranked([(z, re.sub(r"\{(\d{4}-\d\d)\}", lambda m: date.fromisoformat(m[1] + "-01").strftime("%B %Y"), t), x) for z, t, x in told])
 
 
-def app_name(s): return {"chatgpt": "ChatGPT", "youtube": "YouTube", "tiktok": "TikTok", "x": "X"}.get(s, s.capitalize())
+def app_name(s): return {"chatgpt": "ChatGPT", "youtube": "YouTube", "tiktok": "TikTok", "x": "X", "health": "Apple Health"}.get(s, s.capitalize())
 
 
 def judged(db, lists):

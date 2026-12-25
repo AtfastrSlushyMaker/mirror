@@ -37,7 +37,7 @@ def body(db, a):
     from .watched import ranked
     from datetime import date
     m, out = defaultdict(list), []
-    for name, d, v in db.execute("select name, day, value from metric order by day"): m[name].append([d, round(v, 1)])
+    for name, d, v in db.execute("select name, day, max(value) from metric group by 1,2 order by day"): m[name].append([d, round(v, 1)])
     weight, shape = m.pop("weight", []), []
     for k, v in m.items():
         best, week = max(v, key=lambda x: x[1]), defaultdict(list); typical = round(st.median(x for _, x in v), 1); say = f"{best[1]:,.0f} {k}" if not k.startswith("minutes") else f"{long(best[1] / 60)} {k.removeprefix('minutes ')}"

@@ -91,7 +91,7 @@ class Export:
 
     def heavy(self):
         """How much text it holds. Photos and videos take no time."""
-        n, text = 0, (".json", ".csv", ".js")
+        n, text = 0, (".json", ".csv", ".js", ".xml")
         for p in self.parts:
             if p.is_dir(): n += sum(x.stat().st_size for x in walk(p) if x.suffix in text)
             else:

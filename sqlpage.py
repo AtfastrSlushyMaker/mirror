@@ -23,7 +23,7 @@ ALIKE = {"date": "day", "time": "ts", "timestamp": "ts", "weekday": "wd", "perso
          "record": "rec", "records": "rec", "messages": "rec", "topics": "topic", "places": "place", "photos": "media", "metrics": "metric", "steps": "metric"}
 FUNCTIONS = "abs avg coalesce count date datetime group_concat instr julianday lag lead length lower ltrim max min nullif printf rank replace round row_number rtrim strftime substr sum total trim upper".split()
 WORDS = re.compile(r"""(?P<skip>\s+|--[^\n]*|/\*.*?(?:\*/|\Z))|(?P<quote>'(?:[^']|'')*'?|"(?:[^"]|"")*"?|`[^`]*`?|\[[^\]]*\]?)|(?P<word>[^\W\d]\w*)|(?P<number>\d[\w.]*)|(?P<end>;)|(?P<other>.)""", re.S)
-NAMES = {"chatgpt": "ChatGPT", "tiktok": "TikTok"}
+NAMES = {"chatgpt": "ChatGPT", "tiktok": "TikTok", "health": "Apple Health"}
 RUNNING = {}   # the id the page gave its question: set to True when Stop is pressed
 
 

@@ -20,7 +20,7 @@ Everything in these pictures is made up. You can see the same thing without any 
 
 There is no folder to set up. Mirror copies the files you pick into its own folder, `Mirror` in your home folder unless you choose another one under "Where Mirror keeps your files", and recognises them by what is inside, not by name. If a part is missing it says which one. To update later, press **Update** and pick the newer files: your old data stays until the new import is finished, and nothing you already have is dropped without asking.
 
-It reads Google Takeout, Facebook, Instagram, Messenger, Discord, TikTok, X, ChatGPT and Claude exports. With no exports yet, press **Try it with made-up data**.
+It reads Google Takeout, Facebook, Instagram, Messenger, Discord, TikTok, X, ChatGPT, Claude and Apple Health exports. With no exports yet, press **Try it with made-up data**.
 
 You can also put the files in that folder by hand, in any subfolders, and run `python cli.py import`.
 
@@ -29,6 +29,7 @@ You can also put the files in that folder by hand, in any subfolders, and run `p
 - Exports are only read. Everything goes into `mirror.db` in your data folder. It holds your chats as text, so keep that file to yourself.
 - Finished pages are kept in `mirror-pages.db` beside it, so they open at once. It holds the same private results, and it is rebuilt after an import or a change to the code.
 - The site answers this computer only, opens the database read-only, and loads nothing from the internet, including the map. The one exception is off by default: Settings, "Look up logos online" (`logofind.py`) asks Wikidata and DuckDuckGo about names without a logo, never about people you talk to, call or have as friends, and saves the answers next to the database.
+- From Apple Health only steps, distance, floors, activity rings, workouts and nights are taken. Heart, body, cycle, medicine and medical records are never read. For a workout with a route, one point from the middle is kept.
 - Labelled passwords, tokens and wallet phrases are masked during import.
 - `local/` holds personal settings and is never committed: `settings.json`, extra topics in `topics.json`, your own towns in `cities.json` (`[["Town", latitude, longitude]]`), `people.json` for merging accounts (`{"nickname": "Full name"}`), and `hide.json`, a list of more words that keep a search from being stored. Adult searches are never stored, for anyone.
 

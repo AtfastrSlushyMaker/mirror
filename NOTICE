@@ -1,6 +1,6 @@
 Mirror includes work by others.
 
-Logos in web/marks.js: Simple Icons (CC0 1.0) and Font Awesome Free (icons CC BY 4.0, https://fontawesome.com/license/free, reduced to their paths). The Google logo and all other marks belong to their companies, who don't endorse this project.
+Logos in web/marks.js: Simple Icons (CC0 1.0) and Font Awesome Free (icons CC BY 4.0, https://fontawesome.com/license/free, reduced to their paths). The Google logo, the drawing of the Apple Health icon and all other marks belong to their companies, who don't endorse this project.
 
 logos.json.gz, built by logopack.py: shapes from Simple Icons (CC0 1.0; a few icons under other free licenses, listed in its data/simple-icons.json), names from Wikidata (CC0 1.0). The logos and names are trademarks of their owners, who don't endorse this project.
 
