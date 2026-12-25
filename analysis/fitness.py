@@ -110,6 +110,6 @@ def fitness(db, a):
         mine = [x for x in done if x["kind"] == k]; best = max(mine, key=lambda x: (x["km"], x["minutes"])); kinds.append({"kind": k, "n": n, "minutes": sum(x["minutes"] for x in mine), "km": round(sum(x["km"] for x in mine), 1), "best": best})
     after = nights(db, {number(x["day"]) for x in done})
     if after and after["sure"]: told.append((.6, f"You go quiet {'later' if after['shift'] > 0 else 'earlier'} after a workout", f"About {long(after['shift'])} {'later' if after['shift'] > 0 else 'earlier'} than on the same weekday in the weeks around it, over {after['n']} nights."))
-    best = max(steps.items(), key=lambda x: x[1]) if steps else None
+    best = max(((d, round(v)) for d, v in steps.items()), key=lambda x: x[1]) if steps else None
     if best: told.append((.3, f"{best[1]:,.0f} steps in one day", f"Your record, on {{{best[0]}}}."))
     return {"n": len(steps) or len(done), "told": ranked(told), "steps": [[d, round(v)] for d, v in steps.items()], "km": round(total / 1000), "reach": goal, "years": years, "week": week if len(week) == 7 else [], "best": best, "rings": ring, "workouts": done, "kinds": kinds, "beside": beside, "after": after, "nights": recorded(db)}

@@ -1,61 +1,103 @@
 # Mirror
 
-Your life, read back from the data services keep about you: searches, videos, messages, places, sleep, people, and what the algorithm shows you. It runs on your own computer, sends nothing anywhere unless you turn on the online logo lookup, and needs only Python 3.11 or newer.
+Google, Instagram, Discord and the others will give you a copy of everything they keep about you. It arrives as zips that nobody opens. Mirror turns them into a website about your life that you can click through.
 
-![Home: five years of searches, videos and messages as one stream](docs/home.jpg)
+It runs on your own computer, needs nothing but Python, and works everything out with plain calculations. There is no account, no cloud and no AI.
+
+![A tour of Mirror: years of searches and messages as a stream, every day on a spiral, songs as a record, days sorted by kind, and a graph of what belongs together](docs/tour.webp)
+
+*Everything in these pictures is made up.*
+
+## Try it in a minute
+
+You need [Python](https://www.python.org/downloads/) 3.11 or newer. There is nothing else to install.
+
+```
+git clone https://github.com/AtfastrSlushyMaker/mirror.git
+cd mirror
+python cli.py serve
+```
+
+Open http://127.0.0.1:8738 and press **Try it with made-up data** to look around without any files of your own.
+
+On Windows you can also download the zip from the green **Code** button, unpack it and double-click `start.cmd`.
+
+## What it can tell you
 
 | | |
 | --- | --- |
-| ![Your life: every day on a spiral](docs/life.jpg) | ![Songs: the ones you asked about, as a record you can spin](docs/songs.jpg) |
-| ![Chats: a scale that tips to whoever writes more](docs/people.jpg) | ![Kinds of days: every day of a year, colored by what it looked like](docs/kinds.jpg) |
-| ![What follows what: the app you open after another](docs/reflexes.jpg) | ![Graph: people, subjects and channels that belong together](docs/graph.jpg) |
+| ![A scale that tips to whoever writes more](docs/people.jpg) **Chats.** Who writes more, you or them, in every chat. | ![The app that follows another](docs/reflexes.jpg) **What follows what.** The thing you open right after something else. |
+| ![Activity rings on a dial of days](docs/fitness.jpg) **Fitness.** Rings, workouts, and what else you did on your stillest days. | ![Songs as grooves of a record](docs/songs.jpg) **Songs.** The ones you stopped to name, and came back to. |
+| ![A year of days, colored by kind](docs/kinds.jpg) **Kinds of days.** The few shapes your days take. | ![People, subjects and channels in circles](docs/graph.jpg) **Graph.** The people, subjects and channels that belong together. |
 
-Everything in these pictures is made up. You can see the same thing without any exports: start Mirror and press **Try it with made-up data**.
+There are more pages: sleep, places and trips, games, channels, interests over the years, what the algorithm shows you against what you like, which companies target you, and one for each service. Almost everything can be clicked, down to the single record behind a number.
 
-## Start
+**It looks different for everyone.** The menu only holds pages your data can fill, starts with what you spend the most hours on, and takes its colors from the services you use.
 
-1. Run `python cli.py serve` and open http://127.0.0.1:8738. On Windows, `start.cmd` does both.
-2. On the Connect page, press **Import** next to a service. The window shows how to ask that service for your data.
-3. When the files have arrived, press **Choose files** and select everything you got from that service, however many parts it came in. Leave the zips closed and don't rename anything. The import starts by itself.
+## Use your own data
 
-There is no folder to set up. Mirror copies the files you pick into its own folder, `Mirror` in your home folder unless you choose another one under "Where Mirror keeps your files", and recognises them by what is inside, not by name. If a part is missing it says which one. To update later, press **Update** and pick the newer files: your old data stays until the new import is finished, and nothing you already have is dropped without asking.
+1. On the **Connect** page, press **Import** next to a service. The window shows where to click to ask for your data.
+2. When it has arrived, press **Choose files** and select everything that service gave you. Leave the zips closed and don't rename them.
+3. The import starts by itself. If a part is missing, Mirror says which one.
 
-It reads Google Takeout, Facebook, Instagram, Messenger, Discord, TikTok, X, ChatGPT, Claude and Apple Health exports. With no exports yet, press **Try it with made-up data**.
+| Service | What arrives | How long it takes |
+| --- | --- | --- |
+| [Google](https://takeout.google.com/), with YouTube, Maps, Play and Fit | Numbered zips of about 2 GB | Minutes to a day |
+| [Facebook](https://accountscenter.facebook.com/) | One zip, or ten and more | Minutes to a few days |
+| [Instagram](https://accountscenter.instagram.com/) | One zip or several | Minutes to a few days |
+| [Messenger](https://www.messenger.com/), encrypted chats | One zip | Minutes |
+| [Discord](https://support.discord.com/hc/en-us/articles/360004027692) | One zip | Up to 30 days |
+| [TikTok](https://www.tiktok.com/setting) | One small zip | A few days |
+| [X](https://x.com/settings/account) | One zip | A day or more |
+| [ChatGPT](https://chatgpt.com/) | One zip | Minutes to a day |
+| [Claude](https://claude.ai/settings) | Several small zips | Minutes to a day |
+| [Apple Health](https://support.apple.com/guide/iphone/iph5ede58c3d/ios) | One zip, from your iPhone | Minutes |
 
-You can also put the files in that folder by hand, in any subfolders, and run `python cli.py import`.
+> [!IMPORTANT]
+> For Google, change **My Activity** from HTML to **JSON** before you create the export. For Facebook and Instagram, choose **JSON** and **All time**. Google, Facebook and Instagram also need to be set to English while you ask. The window in Mirror shows every step.
 
-## What is kept private
+One service is enough to start. To update later, press **Update** and pick the newer files. Your old data stays until the new import is finished, and nothing is dropped without asking.
 
-- Exports are only read. Everything goes into `mirror.db` in your data folder. It holds your chats as text, so keep that file to yourself.
-- Finished pages are kept in `mirror-pages.db` beside it, so they open at once. It holds the same private results, and it is rebuilt after an import or a change to the code.
-- The site answers this computer only, opens the database read-only, and loads nothing from the internet, including the map. The one exception is off by default: Settings, "Look up logos online" (`logofind.py`) asks Wikidata and DuckDuckGo about names without a logo, never about people you talk to, call or have as friends, and saves the answers next to the database.
-- From Apple Health only steps, distance, floors, activity rings, workouts and nights are taken. Heart, body, cycle, medicine and medical records are never read. For a workout with a route, one point from the middle is kept.
-- Labelled passwords, tokens and wallet phrases are masked during import.
-- `local/` holds personal settings and is never committed: `settings.json`, extra topics in `topics.json`, your own towns in `cities.json` (`[["Town", latitude, longitude]]`), `people.json` for merging accounts (`{"nickname": "Full name"}`), and `hide.json`, a list of more words that keep a search from being stored. Adult searches are never stored, for anyone.
+## Privacy
 
-## How sure it is
+- **It stays on your computer.** Only this computer can open the site, and it loads nothing from the internet, not even the map.
+- **One exception, off by default.** The setting **Look up logos online** asks Wikidata and DuckDuckGo about names that have no logo yet, such as a game or a company. It never asks about the people you talk to.
+- **Your exports are only read.** What Mirror takes from them goes into `mirror.db`, in the folder `Mirror` in your home folder. `mirror-pages.db` beside it holds finished pages.
+- **Some things are left out.** Passwords and tokens with a label are masked, and searches with adult words are not stored. From Apple Health it only takes steps, distance, floors, rings, workouts and nights, never heart, cycle, medicine or medical records.
 
-Relationship types, sleep, scrolling time and questions asked twice are estimates, and each page says what they rest on. You can move a person to another type; that choice stays in your browser.
+> [!WARNING]
+> `mirror.db` holds your chats as readable text and is not encrypted. Don't share it, and don't keep it in a folder that syncs to a place others can open.
 
-Mirror looks different for everyone. The menu only holds pages your data can fill, starts with what you spend the most hours on, and takes its colors from the services you use. The line on Home is worked out from your records too.
+## How far to trust it
 
-Names of games, channels, songs and new interests are found in your data, not kept in a list, and the limits grow with how much you have. Topics start from a short list of everyday words in `topics.py`, the same for everyone. At every import `sorting.py` counts which of your own words keep appearing beside them, tests itself on lines it already knows, and only uses what it gets right often enough. No AI is involved. If a hobby of yours is missing, add it to `local/topics.json`.
+Mirror counts, compares and tests. It never asks a language model what your life means.
 
-## Adding to it
+- **Estimates say so.** Nobody recorded your sleep or how close you are to someone. Those are worked out from traces, and each page says from which ones.
+- **Links are tested against luck.** When Mirror compares many things, some will match by accident. It corrects for how many it tried, so few of those get through, but a weak link can still be chance.
+- **Going together is not causing.** Mirror tells you that two things happen on the same days, not why.
+- **You can correct it.** Move a person to another kind of relationship, and it stays that way in your browser.
 
-- A service: a file in `sources/` with `LABEL`, `HOW` (link, steps, wait, and `get`: what arrives), `find(folder)` and `load(export, w)`. `find` is one call to `exports(folder, has)` from `sources/__init__.py`, where `has` says which files prove that a download is from this service. `load` reads them through `Box(export)`, which treats several zips as one. Call `w.step(done, total)` to show progress. If the service has a guide in `sources/later.py`, take it out there. Use `w.add` for each thing, `w.place` for where it happened and `w.picture` for its photo. The shared pages then include it. A new kind of action goes in `DONE` in `analysis/common.py`, and a color in `web/ui.js`.
-- A page: a function in `analysis/`, listed in `analysis/__init__.py`, and its layout in `web/`, listed in a section of `web/app.js`.
-- Logos: `python logopack.py` rebuilds `logos.json.gz` from Simple Icons and Wikidata. It only ever asks about its own list, never about your data. `logos.py` matches names to the pack on your computer, and shows nothing when a name could mean two things.
-- A language: an entry in `analysis/words.py`.
-- A topic: a line in `topics.py`, then import again.
-- A set of colors: a block in `web/themes.css` and its name in `LOOKS` in `web/settings.js`.
+## Make it yours
 
-Tests: `python -m unittest`.
+Settings has themes, backgrounds and motion. A few files in the folder `local/` go further, and none of them ever reach GitHub:
 
-## Good to know
+| File | What it does |
+| --- | --- |
+| `topics.json` | Adds subjects Mirror doesn't know, such as a hobby |
+| `people.json` | Merges two accounts of one person: `{"nickname": "Full name"}` |
+| `cities.json` | Adds your own towns: `[["Town", latitude, longitude]]` |
+| `hide.json` | A list of words. Searches with one of them are not stored |
 
-Mirror was built and tested on Windows. It should run on macOS and Linux too, but that hasn't been tried yet. Services change their exports now and then, so if a file isn't recognised, open an issue with the name of the service and the names of the files inside, never the files themselves.
+All but `cities.json` work from the next import on.
+
+## Something doesn't work?
+
+- **A file isn't recognised.** Services change their exports now and then. [Open an issue](https://github.com/AtfastrSlushyMaker/mirror/issues) with the name of the service and the names of the files inside the zip. **Never attach the files themselves.**
+- **macOS and Linux.** Mirror was built and tested on Windows. It should run on the others too, but nobody has tried yet, so a report is welcome.
+- **The first page is slow after an import.** Mirror works everything out once, then keeps it.
+
+Want to add a service, a page or a language? See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-MIT, see `LICENSE`. Work by others that comes with Mirror, and its licenses, is in `NOTICE`.
+MIT, see [LICENSE](LICENSE). Work by others that comes with Mirror is listed in [NOTICE](NOTICE). Mirror is not connected to any of the services it reads.
