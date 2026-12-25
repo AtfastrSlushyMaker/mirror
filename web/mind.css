@@ -1,0 +1,31 @@
+/* Findings, Interests, Where you ask, Rabbit holes, and the pages about apps and years. */
+.life .hold { position: absolute; inset-block: 0; border-radius: 4px; background: color-mix(in srgb, var(--data) 16%, transparent); }
+.life .hold ~ .beat { z-index: 1; }
+.routes { margin: 0; padding: 0; list-style: none; align-self: center; }
+.routes li { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.jobs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 28px 40px; }
+.jobs ul { margin: 8px 0; padding: 0; list-style: none; }
+.jobs li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 5px 0; }
+.begins { display: grid; gap: 18px; }
+.begins h3 { margin-bottom: 2px; }
+.jobs h3 { display: flex; align-items: center; gap: 8px; }
+.dives { margin: 0; padding: 0; list-style: none; }
+.dives button { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 4px 20px; align-items: baseline; width: 100%; padding: 12px 0; border: 0; border-bottom: 1px solid var(--line); background: linear-gradient(color-mix(in srgb, var(--data) 12%, transparent) 0 0) 0 / calc(var(--v) * 100%) 100% no-repeat; color: inherit; font: inherit; text-align: start; cursor: pointer; transition: background-size .5s ease-out; }
+.dives button:hover, .dives button:focus-visible { background-size: 100% 100%; }
+.dives b { padding-inline-start: 12px; font-size: 1.25em; font-variant-numeric: tabular-nums; }
+.dives small { display: block; opacity: .7; }
+.judged { margin-block: 28px; }
+.judged h3 { display: flex; align-items: center; gap: 8px; }
+.crossed { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 28px 40px; }
+.crossed h3, .crossed li { overflow-wrap: anywhere; }
+.crossed ol { margin: 0; padding: 0; list-style: none; }
+.crossed li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; padding: 6px 0; align-items: center; }
+.crossed + h3 { margin-top: 36px; }
+.truths article { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 6px 48px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.truths h3, .truths p { margin: 0; overflow-wrap: anywhere; }
+.truths h3 { font-size: 1.3em; }
+.truths .trust { margin-top: 6px; }
+@media (max-width: 700px) { .life .name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; line-height: 1.2; } .era .words button, .chapter .words button { padding-block: 4px; } .also h3 .link, .trail > .link, .trail h3 .link { display: inline-block; padding-block: 3px; } .truths article { grid-template-columns: minmax(0, 1fr); } .dives button { grid-template-columns: 5.6em minmax(0, 1fr); } }
+.says2, .began, .began p { margin-inline: auto; text-align: center; }
+:root.calm .dives button { transition: none; }
+@media (prefers-reduced-motion: reduce) { .dives button { transition: none; } }

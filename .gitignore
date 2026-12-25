@@ -1,0 +1,70 @@
+# Your settings and private rules. Never published.
+local/
+
+# What Mirror makes from your data, and anything else that holds records
+*.db
+*.db-*
+*.db.new
+*.sqlite*
+*.mirror
+
+# Exports, in case they are kept in this folder
+*.zip
+*.tar
+*.tgz
+*.7z
+*.rar
+*.csv
+*.mbox
+*.vcf
+*.ics
+*.gpx
+*.eml
+/Takeout*/
+/takeout-*/
+/facebook-*/
+/instagram-*/
+/twitter-*/
+/TikTok*/
+/my_spotify_data*/
+/apple_health_export/
+/your_*_activity/
+/messages/
+/package/
+/exports/
+/data/
+conversations*.json
+export*.xml
+
+# Photos and recordings. The pictures in docs/ are of made-up data.
+*.heic
+*.mp4
+*.mov
+*.wav
+*.mp3
+*.png
+*.jpg
+*.jpeg
+!docs/*.jpg
+
+# Keys and passwords
+.env
+.env.*
+*.pem
+*.key
+
+# Python, editors and systems
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.coverage
+*.log
+*.tmp
+*.new
+.idea/
+.vscode/
+.claude/
+.DS_Store
+Thumbs.db
+desktop.ini

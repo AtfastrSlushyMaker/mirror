@@ -1,0 +1,21 @@
+Mirror includes work by others.
+
+Logos in web/marks.js: Simple Icons (CC0 1.0) and Font Awesome Free (icons CC BY 4.0, https://fontawesome.com/license/free, reduced to their paths). The Google logo and all other marks belong to their companies, who don't endorse this project.
+
+logos.json.gz, built by logopack.py: shapes from Simple Icons (CC0 1.0; a few icons under other free licenses, listed in its data/simple-icons.json), names from Wikidata (CC0 1.0). The logos and names are trademarks of their owners, who don't endorse this project.
+
+web/world.json: Natural Earth (public domain), packaged by world-atlas under this license:
+
+Copyright 2013-2019 Michael Bostock
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.

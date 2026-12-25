@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" data-theme="cinema" class="boot">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mirror</title>
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<script src="/early.js"></script>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/pages.css">
+<link rel="stylesheet" href="/map.css">
+<link rel="stylesheet" href="/connect.css">
+<link rel="stylesheet" href="/habits.css">
+<link rel="stylesheet" href="/joined.css">
+<link rel="stylesheet" href="/home.css">
+<link rel="stylesheet" href="/settings.css">
+<link rel="stylesheet" href="/sql.css">
+<link rel="stylesheet" href="/backdrop.css">
+<link rel="stylesheet" href="/themes.css">
+<link rel="stylesheet" href="/people.css">
+<link rel="stylesheet" href="/mind.css">
+<link rel="stylesheet" href="/nav.css">
+<link rel="stylesheet" href="/viewer.css">
+<div id="glow" aria-hidden="true"></div>
+<header>
+  <a id="skip" href="#main">Skip to the page</a>
+  <a class="mark" id="mark" href="#home">Mirror</a>
+  <nav id="nav" aria-label="Sections"></nav>
+  <button type="button" id="find" aria-haspopup="dialog" aria-keyshortcuts="Control+K /"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="m13 13 5 5"/></svg><span>Find</span></button>
+  <a id="more" href="#settings">Settings</a>
+  <nav id="rest"></nav>
+  <nav id="peek" hidden></nav>
+</header>
+<main id="main" tabindex="-1"></main>
+<dialog id="seek" aria-label="Find a page"><div class="top"><input type="text" role="combobox" aria-expanded="true" aria-controls="found" aria-autocomplete="list" aria-label="Find a page, a person, a game or a record" placeholder="A page, a person, a game, a word" autocomplete="off" spellcheck="false" enterkeyhint="go"><button type="button">Close</button></div><div id="found" role="listbox" aria-label="Pages"></div></dialog>
+<script type="module" src="/app.js"></script>
+</html>

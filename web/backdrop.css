@@ -1,0 +1,7 @@
+/* The canvas behind every page. */
+#glow{position:fixed;inset:0;height:100lvh;z-index:-1;pointer-events:none;background:var(--bg);transition:background-color .6s}
+#glow canvas{position:absolute;inset:0;width:100%;height:100%;animation:dawn .5s backwards}@keyframes dawn{from{opacity:0}}
+/* A new theme passes over the page once, like light over a tilted mirror. */
+.retheme #glow{transition:none}.retheme::view-transition-old(root){animation:none}.retheme::view-transition-new(root){animation:sweep .8s cubic-bezier(.45,.05,.25,1) both;mix-blend-mode:normal;mask:linear-gradient(100deg,#000 42%,#0000 58%) 100% 0/320% 100% no-repeat}
+@keyframes sweep{from{mask-position:100% 0}to{mask-position:0 0}}
+@media(prefers-reduced-motion:reduce){#glow canvas{animation:none}}

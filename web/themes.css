@@ -1,0 +1,37 @@
+/* Every theme, in one place. A theme is a set of tokens on any element that wears data-theme: the page, a film (always Cinema) or a preview in Settings.
+   Each service keeps its own hue in every theme. The nine service colors differ by at least 6 (Oklab x 100) in each pair, also for people with red, green or blue color blindness, and by 3:1 from the page.
+   A new theme needs a block here, a name in early.js (which also says if it's dark) and a line in settings.js. */
+:root{--display:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;--body:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+/* Black like a dark room. Graphs are the light of the projector, and only the services have color. */
+[data-theme=cinema]{color-scheme:dark;--bg:#000;--field:#0c0b0a;--card:#171614;--lift:#33302b;--line:#2b2926;--ink:#f7f1e5;--dim:#b8b0a2;--rest:#7d776c;--accent:#f7f1e5;--on:#000;--data:#f0e2c4;--hover:1.2;
+  --side:#000;--side-text:#c9c1b2;--side-lift:#2b2926;--pill:#f7f1e5;--pill-text:#000;
+  --google:#fbc115;--messenger:#fb7fab;--instagram:#19bdf2;--claude:#c04e05;--fifth:#8b5cbb;--tiktok:#76eba1;--x:#ccd6f6;--chatgpt:#8da920;--facebook:#0a82ff;--discord:#97a2ff}
+/* Soft gray for long evenings. */
+[data-theme=graphite]{color-scheme:dark;--bg:#1d1e22;--field:#141518;--card:#292a30;--lift:#36383f;--line:#3a3c43;--ink:#f3f2f0;--dim:#bcbcc2;--rest:#7b7d86;--accent:#3cc4a4;--on:#10211d;--data:#3cc4a4;--hover:1.2;
+  --side:#141518;--side-text:#bcbcc2;--side-lift:#292a30;--pill:#f3f2f0;--pill-text:#1d1e22;
+  --google:#fdc610;--messenger:#fe7da9;--instagram:#33baf6;--claude:#c64b09;--fifth:#8d5cbe;--tiktok:#74ea9f;--x:#ccd6f6;--chatgpt:#9fa407;--facebook:#0577ff;--discord:#97a2ff}
+/* White paper and one strong blue. */
+[data-theme=daylight]{color-scheme:light;--bg:#fff;--field:#eef2ff;--card:#f1f4fe;--lift:#dbe4ff;--line:#dfe4f2;--ink:#11152c;--dim:#4f5674;--rest:#9aa2bd;--accent:#1f45e6;--on:#fff;--data:#1f45e6;--hover:.9;
+  --side:#1f45e6;--side-text:#dfe6ff;--side-lift:#3a5cf0;--pill:#fff;--pill-text:#1f45e6;
+  --google:#bb8e19;--messenger:#c757a0;--instagram:#089be7;--claude:#c44103;--fifth:#7e51df;--tiktok:#058659;--x:#4f5671;--chatgpt:#444600;--facebook:#280fbc;--discord:#5560c4}
+/* Rose paper and dark wine. */
+[data-theme=stain]{color-scheme:light;--bg:#fdf1f3;--field:#f9dfe5;--card:#fae4e9;--lift:#f5cbd6;--line:#f0cfd8;--ink:#35102e;--dim:#6f4361;--rest:#b391a6;--accent:#a3175c;--on:#fff;--data:#a3175c;--hover:.9;
+  --side:#4a1546;--side-text:#efcfe3;--side-lift:#66265f;--pill:#fdf1f3;--pill-text:#4a1546;
+  --google:#b38608;--messenger:#cc4fa2;--instagram:#128eec;--claude:#bc442d;--fifth:#5f39dc;--tiktok:#0d8363;--x:#535a6c;--chatgpt:#3a4900;--facebook:#0a36a6;--discord:#5560c4}
+/* The old blue photograph: Prussian blue where the light fell, paper white where it didn't. */
+[data-theme=cyanotype]{color-scheme:dark;--bg:#0b2b4f;--field:#08223f;--card:#12365f;--lift:#1c477a;--line:#23507f;--ink:#eef5f7;--dim:#bcd3e0;--rest:#7396ad;--accent:#eef5f7;--on:#0b2b4f;--data:#c9e4f0;--hover:1.2;
+  --side:#0b2b4f;--side-text:#bcd3e0;--side-lift:#1c477a;--pill:#eef5f7;--pill-text:#0b2b4f;
+  --google:#ffc922;--messenger:#f7267b;--instagram:#0fb9f9;--claude:#fe886f;--fifth:#966cc3;--tiktok:#59f7c7;--x:#b3b6c0;--chatgpt:#608c20;--facebook:#1584ff;--discord:#97a2ff}
+/* The red lamp a photographer works by. */
+[data-theme=darkroom]{color-scheme:dark;--bg:#260609;--field:#1c0406;--card:#350d10;--lift:#531a1c;--line:#4e1b1d;--ink:#ffe6dc;--dim:#e2b0a2;--rest:#9a6056;--accent:#ff9a80;--on:#2b0609;--data:#ff9a80;--hover:1.2;
+  --side:#260609;--side-text:#e2b0a2;--side-lift:#431316;--pill:#ffe6dc;--pill-text:#3a0a0e;
+  --google:#dbab00;--messenger:#be2f93;--instagram:#7edaff;--claude:#e85507;--fifth:#be7fff;--tiktok:#19ca98;--x:#8b94ad;--chatgpt:#abed66;--facebook:#2f6de0;--discord:#97a2ff}
+/* Copper that stood outside: green, and the bare metal as accent. */
+[data-theme=verdigris]{color-scheme:dark;--bg:#0e2a27;--field:#0a211f;--card:#163733;--lift:#24504a;--line:#28524c;--ink:#ecf5ef;--dim:#b3cfc5;--rest:#6f948b;--accent:#f0ab78;--on:#2a1406;--data:#f0ab78;--hover:1.2;
+  --side:#0e2a27;--side-text:#b3cfc5;--side-lift:#1d443f;--pill:#f0ab78;--pill-text:#2a1406;
+  --google:#ffca2f;--messenger:#fe78c2;--instagram:#0ebbfe;--claude:#c25f0f;--fifth:#9168bd;--tiktok:#77eca2;--x:#c6d7f1;--chatgpt:#98a833;--facebook:#097ef8;--discord:#97a2ff}
+/* The gray of an old mirror. */
+[data-theme=silver]{color-scheme:light;--bg:#e1e5e9;--field:#d5dbe0;--card:#ebeef1;--lift:#c8d0d7;--line:#c2cad1;--ink:#12171b;--dim:#434c55;--rest:#848e97;--accent:#1d4464;--on:#fff;--data:#1d4464;--hover:.9;
+  --side:#1a2229;--side-text:#c3ccd4;--side-lift:#33404b;--pill:#e1e5e9;--pill-text:#1a2229;
+  --google:#b37600;--messenger:#e43b70;--instagram:#0a85cc;--claude:#b84832;--fifth:#5d0494;--tiktok:#247a54;--x:#43566e;--chatgpt:#3a4b04;--facebook:#4656fa;--discord:#5560c4}
+main[data-theme],.look[data-theme]{color:var(--ink)}
