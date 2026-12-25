@@ -12,27 +12,48 @@ It runs on your own computer, needs only Python or Docker, and works everything 
 
 ### With Docker
 
+You don't need the source code. One command downloads Mirror and starts it:
+
 ```
 docker run -d --name mirror -p 127.0.0.1:8738:8738 -v mirror:/data malekbsaissa/mirror
 ```
 
-Open http://localhost:8738 and press **Try it with made-up data** to look around without any files of your own. The image works on Intel, AMD and ARM, so also on Macs with an Apple chip.
+Or save this as `compose.yaml` in an empty folder and run `docker compose up -d` there:
 
-Keep `127.0.0.1` in the command. Without it, others on your network could reach your data.
+```yaml
+name: mirror
+
+services:
+  mirror:
+    image: malekbsaissa/mirror
+    container_name: mirror
+    ports:
+      - "127.0.0.1:8738:8738"   # keep 127.0.0.1, so only this computer can open it
+    volumes:
+      - mirror:/data            # your exports and the database
+    restart: unless-stopped
+
+volumes:
+  mirror:
+    name: mirror
+```
+
+Then open http://localhost:8738 and press **Try it with made-up data** to look around without any files of your own. The image works on Intel, AMD and ARM, so also on Macs with an Apple chip.
+
+Keep `127.0.0.1` in either one. Without it, others on your network could reach your data.
 
 <details>
-<summary>Stop, start again, update or remove it</summary>
+<summary>Stop, update or remove it</summary>
 
-`docker stop mirror` and `docker start mirror` pause it and bring it back. To update, run these two and then the command from above again:
+| | With compose | With the single command |
+| --- | --- | --- |
+| Stop | `docker compose stop` | `docker stop mirror` |
+| Start again | `docker compose start` | `docker start mirror` |
+| Update | `docker compose pull`, then `docker compose up -d` | `docker pull malekbsaissa/mirror`, then `docker rm -f mirror`, then the command from above |
+| Remove, keep your data | `docker compose down` | `docker rm -f mirror` |
+| Remove with all your data | `docker compose down -v` | `docker rm -f mirror`, then `docker volume rm mirror` |
 
-```
-docker pull malekbsaissa/mirror
-docker rm -f mirror
-```
-
-Your data is in the volume `mirror`, so it stays. `docker volume rm mirror` deletes it for good, after `docker rm -f mirror`.
-
-Mirror takes the time zone from the first browser that opens it. To choose another, add `-e TZ=Europe/Paris` to the first command.
+Mirror takes the time zone from the first browser that opens it. To choose one yourself, add `-e TZ=Europe/Paris` to the command, or `environment: [TZ=Europe/Paris]` under `image` in the file, before you import anything.
 
 </details>
 

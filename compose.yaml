@@ -1,0 +1,15 @@
+name: mirror
+
+services:
+  mirror:
+    image: malekbsaissa/mirror
+    container_name: mirror
+    ports:
+      - "127.0.0.1:8738:8738"   # keep 127.0.0.1, so only this computer can open it
+    volumes:
+      - mirror:/data            # your exports and the database
+    restart: unless-stopped
+
+volumes:
+  mirror:
+    name: mirror
