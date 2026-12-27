@@ -1,7 +1,7 @@
 """Attention: how long one thing holds, how often they change apps, and what pulls them away."""
 import bisect, math, statistics as st
 from collections import Counter, defaultdict
-from .common import NOBODY, local, rows
+from .common import HAND, NOBODY, local, rows
 from .signs import SIGNS, app, called, chain, iso, long, minutes, moved
 from .phrases import enough
 from .watched import ranked
@@ -53,7 +53,7 @@ def stays(marks):
 
 def pulled(db):
     """What happens when a message comes in while they are busy with something else: how often that chat gets an answer within two minutes."""
-    own = rows(db, f"select ts, source, kind, who from rec where kind in {SIGNS} order by ts"); at = [x[0] for x in own]; sent = defaultdict(list); last, out, year = {}, defaultdict(lambda: [0, 0]), defaultdict(lambda: [0, 0])
+    own = rows(db, f"select ts, source, kind, who from rec where kind in {SIGNS} and {HAND} order by ts"); at = [x[0] for x in own]; sent = defaultdict(list); last, out, year = {}, defaultdict(lambda: [0, 0]), defaultdict(lambda: [0, 0])
     for t, s, k, w in own:
         if k == "dm_sent": sent[w].append(t)
     busy, write = [], None   # for every sign, when they last wrote to anyone

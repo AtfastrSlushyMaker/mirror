@@ -38,7 +38,7 @@ class Look(Base):
         say = lambda name, files: (later.look(pack(self.root / name, files)) or ())[:2]
         self.assertEqual(say("facebook-me-2026-01-01-A.zip", {"your_facebook_activity/posts/a.html": "x"}), ("facebook", "format")); self.assertEqual(say("instagram-me-2026-01-01-A.zip", {"your_instagram_activity/likes/a.html": "x"}), ("instagram", "format"))
         self.assertEqual(say("TikTok_Data_1.zip", {"Activity/Watch History.txt": "x"}), ("tiktok", "format")); self.assertEqual(say("takeout-1-001.zip", {"Takeout/My Activity/Search/MyActivity.html": "x"}), ("google", "format"))
-        self.assertEqual(say("a.zip", {"x/Streaming_History_Audio_2024.json": "[]"}), ("spotify", "later")); self.assertEqual(say("holiday.zip", {"a.jpg": "x"}), ("", "unknown"))
+        self.assertEqual(say("holiday.zip", {"a.jpg": "x"}), ("", "unknown"))
         half = self.root / "twitter-1.zip"; half.write_bytes(b"PK half"); self.assertEqual(later.look(half)[:2], ("x", "wait")); os.utime(half, (1, 1700000000)); self.assertEqual(later.look(half)[:2], ("x", "broken"))
         part = self.root / "takeout-1-002.zip.crdownload"; part.write_bytes(b"x"); self.assertEqual(later.look(part)[:2], ("google", "wait")); note = self.root / "notes.txt"; note.write_text("x"); self.assertIsNone(later.look(note))
 
@@ -65,7 +65,7 @@ class Look(Base):
         """Renamed, in a folder of its own, wrapped in a folder, or unzipped: found all the same, and only by its own service."""
         post, chat = "window.YTD.tweets.part0 = []", [{"mapping": {}}]
         inside = {"google": {"Takeout/My Activity/Search/MyActivity.json": []}, "facebook": {"your_facebook_activity/messages/inbox/a_1/message_1.json": {}}, "instagram": {"your_instagram_activity/likes/liked_posts.json": []}, "messenger": {"export_report.json": {}, "Sam_1.json": {}},
-                  "tiktok": {"user_data_tiktok.json": {}}, "x": {"data/tweets.js": post, "data/account.js": post}, "health": {"apple_health_export/export.xml": "<HealthData/>", "apple_health_export/export_cda.xml": "<x/>"}, "chatgpt": {"conversations.json": chat, "chat.html": "x"}, "claude": {"conversations.json": [], "users.json": []}, "discord": {"Messages/index.json": {}, "Account/user.json": {}}}
+                  "tiktok": {"user_data_tiktok.json": {}}, "x": {"data/tweets.js": post, "data/account.js": post}, "spotify": {"Spotify Extended Streaming History/Streaming_History_Audio_2024_1.json": [], "Spotify Extended Streaming History/ReadMeFirst.pdf": "x"}, "health": {"apple_health_export/export.xml": "<HealthData/>", "apple_health_export/export_cda.xml": "<x/>"}, "chatgpt": {"conversations.json": chat, "chat.html": "x"}, "claude": {"conversations.json": [], "users.json": []}, "discord": {"Messages/index.json": {}, "Account/user.json": {}}}
         self.assertEqual(set(inside), {m.LABEL for m in sources.discover()})
         def seen(at): return {m.LABEL for m in sources.discover() if m.find(at)}
         for s, files in inside.items():

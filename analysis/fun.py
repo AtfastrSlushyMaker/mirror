@@ -3,6 +3,8 @@ import re, statistics as st
 from collections import Counter, defaultdict
 from datetime import date, timedelta
 from math import sqrt
+from .body import measured
+from .signs import EPOCH
 from .common import DONE, NOBODY, clock, filters, local, rows
 from .once import once
 from .habits import nights
@@ -13,6 +15,30 @@ SCREEN_M = 0.154                        # one swipe moves one screen: 2796 px at
 FEED = ("reel_shown", "video_shown", "thread_shown", "post_shown", "tiktok_watch")   # things a feed showed one screen at a time. A new feed goes here.
 GAP = 300                               # seconds without anything new that end a scrolling session
 LIKED = ("post_like", "video_like", "story_like", "post_saved")
+
+
+def moved(db, y):
+    """The year on foot. None unless it was measured on enough days to call it a year."""
+    m, year = measured(db), lambda v: {str(EPOCH + timedelta(d)): x for d, x in v.items() if (EPOCH + timedelta(d)).year == y}
+    steps, metres = year(m.get("steps", {})), year(m.get("metres walked", {})); done = rows(db, "select who, count(*) from rec where year=? and kind='workout' group by 1 order by 2 desc", y); days = max(len(steps), len(metres))
+    if days < 30 and sum(n for _, n in done) < 5: return None
+    if days < 30: steps, metres, days = {}, {}, 0
+    best = max(steps or metres, key=(steps or metres).get, default=None)
+    return {"metres": round(sum(metres.values())), "steps": round(sum(steps.values())), "days": days, "best": best and [best, round((steps or metres)[best])], "workouts": done[:4], "trained": sum(n for _, n in done)}
+
+
+def asked(db, y):
+    """Questions to any AI in the year, by service."""
+    per = rows(db, "select source, count(*) from rec where year=? and kind='ai_prompt' group by 1 order by 2 desc", y); n = sum(k for _, k in per)
+    if n < 20: return None
+    return {"n": n, "per": per, "days": rows(db, "select count(distinct day) from rec where year=? and kind='ai_prompt'", y)[0][0], "month": rows(db, "select month, count(*) from rec where year=? and kind='ai_prompt' group by 1 order by 2 desc, 1 limit 1", y)[0]}
+
+
+def hung(db, y):
+    """Discord in the year: hours in voice, and where the owner wrote. Commands to bots aren't conversation."""
+    voice = rows(db, "select sum(value), count(*) from metric where source='discord' and name='minutes in voice' and value>0 and substr(day,1,4)=?", str(y))[0]
+    rooms = rows(db, "select who, count(*) from rec where year=? and source='discord' and kind='server_message' and who not in ('', 'A server you left') group by 1 order by 2 desc limit 5", y); hours = round((voice[0] or 0) / 60)
+    return {"hours": hours, "evenings": voice[1], "servers": rooms} if hours >= 2 or rooms and rooms[0][1] >= 20 else None
 
 
 def wrapped(db, a):
@@ -27,9 +53,9 @@ def wrapped(db, a):
     found = arcs(db); held = max(((h[3], h[2], s["name"], s["q"], h[0], h[1]) for s in found["subjects"] for h in s["holds"] if h[0][:4] <= str(y) <= h[1][:4] and max(h[0], f"{y}-01-01")[:4] == str(y)), default=None, key=lambda h: h[1]); dive = found["deepest"].get(str(y))
     new = rows(db, f"select who, count(*) n, min(day) from rec where kind in ('dm_sent','dm_received') and who not like '%(group)' and who not in {NOBODY} group by 1 having substr(min(day),1,4)=? and n>=50 order by sum(year={y}) desc limit 1", str(y)) if len(years) > 1 and y > years[0] else []
     late = max(((h, d) for d, h in nights(db).items() if d.year == y), default=None); feed = rows(db, f"select count(*) from rec where year=? and (kind in {FEED} or kind='watch')", y)[0][0]
-    return {"held": held, "dive": dive, "new": new[0] if new else None, "year": y, "years": years, "total": per[y], "before": per.get(y - 1), "days": len(active), "streak": best, "busiest": day, "late": [str(late[1]), clock(late[0])] if late else None,
+    return {"moved": moved(db, y), "asked": asked(db, y), "discord": hung(db, y), "held": held, "dive": dive, "new": new[0] if new else None, "year": y, "years": years, "total": per[y], "before": per.get(y - 1), "days": len(active), "streak": best, "busiest": day, "late": [str(late[1]), clock(late[0])] if late else None,
             "topics": rows(db, "select topic, count(*) from topic join rec on rec.id=rec where year=? group by 1 order by 2 desc limit 5", y), "words": next((e["words"][:5] for e in eras(db, a)["eras"] if e["year"] == y), []),
-            "people": top(("dm_sent", "dm_received")), "channels": top(("watch",)), "creators": top(("post_like",)), "games": top(("game",)), "sent": rows(db, "select count(*) from rec where year=? and kind='dm_sent'", y)[0][0],
+            "people": top(("dm_sent", "dm_received")), "channels": top(("watch",)), "creators": top(("post_like",)), "games": top(("game",)), "artists": top(("listen",)), "songs": rows(db, "select text, who, count(*) from rec where year=? and kind='listen' group by 1,2 order by 3 desc limit 5", y), "music": round((rows(db, "select sum(value) from metric where name='minutes of music' and substr(day,1,4)=?", str(y))[0][0] or 0) / 60), "sent": rows(db, "select count(*) from rec where year=? and kind='dm_sent'", y)[0][0],
             "searches": rows(db, "select count(*) from rec where year=? and kind='search'", y)[0][0], "feed": feed, "metres": round(feed * SCREEN_M),
             "first": (rows(db, "select text, day, source from rec where year=? and kind='search' order by ts limit 1", y) or [None])[0]}
 

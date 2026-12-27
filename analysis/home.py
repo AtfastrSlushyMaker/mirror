@@ -76,7 +76,7 @@ def moments(db, data, begin):
     if len(every) > 60:
         long, a, b = gap(every)
         if long > 14: out.append({"what": "gap", "day": b, "n": long - 1, "after": a})
-    for kind in ("watch", "game"):
+    for kind in ("watch", "game", "listen"):
         week, first = Counter(), {}
         for w, d, n in db.execute("select who, day, count(*) from rec where kind=? and who<>'' and day>=? group by 1,2 order by 2", (kind, begin)): k = w, (date.fromisoformat(d).toordinal() - 1) // 7; week[k] += n; first.setdefault(k, d)
         if week and (k := max(week, key=week.get)) and week[k] >= 10: out.append({"what": kind, "day": first[k], "n": week[k], "name": k[0]})
@@ -109,7 +109,7 @@ def hours(db):
 
 def quiet(db, wrote):
     """{kind: {name: days it happened on}} for things that can go quiet."""
-    out = {k: defaultdict(set) for k in ("person", "channel", "video", "search", "game")}
+    out = {k: defaultdict(set) for k in ("person", "channel", "video", "search", "game", "artist")}
     for d, w, _ in wrote:
         if w not in NOBODY and not w.endswith("(group)"): out["person"][w].add(d)
     for d, w, t in db.execute("select day, who, text from rec where kind='watch'"):
@@ -117,6 +117,7 @@ def quiet(db, wrote):
         if t and not t.startswith("http"): out["video"][t].add(d)
     for d, t in db.execute("select distinct day, lower(trim(text)) from rec where kind='search' and length(text) between 5 and 80 and text not like 'http%'"): out["search"][t].add(d)
     for d, w in db.execute("select distinct day, who from rec where kind='game' and who<>''"): out["game"][w].add(d)
+    for d, w in db.execute("select distinct day, who from rec where kind='listen' and who<>''"): out["artist"][w].add(d)
     return out
 
 
@@ -150,7 +151,7 @@ def find(db, wrote, about):
     subjects = Counter()
     for _, t, n in about: subjects[t] += n
     places = [r[0] for r in rows(db, "select place.name, count(distinct day) from place join rec on rec.id=rec where place.name<>'' group by 1 order by 2 desc limit 150") if not re.fullmatch(r"[\d., -]+", r[0])]
-    return {"Person": [w for w, _ in c.most_common(400)], "Subject": [t for t, _ in subjects.most_common()], "Channel": top("watch", 300), "Game": top("game", 60), "Place": places}
+    return {"Person": [w for w, _ in c.most_common(400)], "Subject": [t for t, _ in subjects.most_common()], "Channel": top("watch", 300), "Game": top("game", 60), "Artist": top("listen", 300), "Place": places}
 
 
 def today(db, d):
@@ -175,7 +176,7 @@ def moment(db, day):
     bits = []
     for w, k in rows(db, f"select who, count(*) {base} and kind='dm_sent' and who not in {NOBODY} group by 1 order by 2 desc limit 1", day):
         if k >= 2: bits.append(["person", w.removesuffix(" (group)"), k, {"who": w}])
-    for kind in ("search", "ai_prompt", "watch", "song", "game", "post"):
+    for kind in ("search", "ai_prompt", "watch", "listen", "song", "game", "post"):
         col = "who" if kind == "game" else "text"; short = "" if kind == "game" else "and length(text) between 8 and 90 and text not like 'http%' and instr(text, char(10))=0"
         if kind in ("search", "watch", "ai_prompt", "post"): r = rows(db, f"select text, 1 from rec a where day=? and kind=? {short} and not exists(select 1 from apart where slot=a.ts/900) order by text like '%?' desc, text glob '[$#<{{(/]*', length(text) desc limit 1", day, kind)
         else: r = rows(db, f"select {col}, count(*) from rec where day=? and kind=? and {col}<>'' group by 1 order by 2 desc limit 1", day, kind)

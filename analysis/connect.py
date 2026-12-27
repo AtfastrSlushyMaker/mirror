@@ -43,6 +43,7 @@ def connect(db, a):
     near = lambda col, join, where: Counter(dict(rows(db, f"select {col}, count(distinct day) from rec {join} where day in {mine} and {where} group by 1", *p)))
     people = lift(near("who", "", "kind='dm_sent' and who not in ('','Notes to self')"), count("who", "where kind='dm_sent'"), days, every)
     channels = lift(near("who", "", "kind='watch' and who<>''"), count("who", "where kind='watch' and who<>''"), days, every)
+    artists = lift(near("who", "", "kind='listen' and who<>''"), count("who", "where kind='listen' and who<>''"), days, every)
     subjects = lift(near("topic", "join topic on topic.rec=rec.id", f"kind in {DONE}"), count("topic", f"join topic on topic.rec=rec.id where kind in {DONE}"), days, every)
     skip = {a.get("topic"), a.get("who")}; clean = lambda x, k: [r for r in x if r[0] not in skip][:k]
     words, usual = Counter(), Counter()
@@ -52,7 +53,7 @@ def connect(db, a):
             "sources": [r[0] for r in rows(db, f"select source {base} group by 1 order by count(*) desc", *p)],
             "months": rows(db, f"select month, source, count(*) {base} group by 1,2 order by 1", *p), "hours": rows(db, f"select hour, count(*) {base} group by 1", *p),
             "kinds": rows(db, f"select kind, source, count(*) {base} group by 1,2 order by 3 desc", *p),
-            "people": clean(people, 8), "channels": clean(channels, 8), "topics": clean(subjects, 8), "words": [[k, c] for k, c in words.most_common(40) if k not in asked][:24],
+            "people": clean(people, 8), "channels": clean(channels, 8), "artists": clean(artists, 8), "topics": clean(subjects, 8), "words": [[k, c] for k, c in words.most_common(40) if k not in asked][:24],
             "peaks": rows(db, f"select day, count(*) {base} group by 1 order by 2 desc limit 6", *p),
             "places": rows(db, f"select round(lat,2), round(lng,2), max(how), count(*) from place join rec on rec.id=rec where {w} group by 1,2 order by 4 desc limit 60", *p),
             "photos": [r[0] for r in rows(db, f"select media.rowid from media join rec on rec.id=media.rec where {w} order by ts desc limit 24", *p)], "trails": trails(db, a, 6)}

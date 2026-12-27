@@ -12,6 +12,7 @@ YEARS = {2021: ["minecraft house ideas", "how to draw hands", "guitar chords for
          2023: ["python for beginners", "why is my python loop slow", "chatgpt login", "internship cv example", "gym push workout"], 2024: ["react vs svelte", "github actions docker", "world cup final date", "kubernetes explained", "is oat milk healthy"], 2025: ["linux dual boot", "ai agents explained", "iphone battery health", "marathon training plan", "used car price"]}
 CHANNELS = {"Loop Garden": "python tutorial in one hour", "Kitchen Atlas": "cooking a pizza recipe at home", "Quiet Physics": "why black holes evaporate", "Goalmouth": "football highlights of the week", "Six String Barn": "fingerstyle guitar chords lesson", "Panel Break": "this anime scene explained", "Frame Skip": "the hardest games ever made"}
 SONGS = [("The Paper Lanterns", "Harbour Lights"), ("Mira Sol", "Slow Orbit"), ("Copper Tide", "Seven Doors Down"), ("Ana Velde", "Northbound Again")]
+ALBUM = {"The Paper Lanterns": ["Harbour Lights", "Low Tide Radio", "Glass Ferry"], "Mira Sol": ["Slow Orbit", "Velvet Static", "Half Past Blue"], "Copper Tide": ["Seven Doors Down", "Rust and Honey", "Long Way Up"], "Ana Velde": ["Northbound Again", "Winter Keys"], "Night Kiosk": ["Neon Laundry", "Last Bus Home", "Vending Machine"], "Saltwater Choir": ["Undertow", "Gull Song"], "Pixel Orchard": ["Boss Room", "Save Point", "Extra Life"], "Juno Park": ["Paper Planes at Noon", "Cherry Cola Sky"]}   # what they play on Spotify
 CITY = (45.76, 4.84)   # Lyon
 
 
@@ -87,6 +88,16 @@ def fill(path):
         d = datetime(2023, 1, 2) + timedelta(days=i); key = f"{d:%Y-%m-%d}"; sport = ("Soccer", 88, 6.1, 18) if d.weekday() == 6 and h.random() < .7 else ("Running", h.randint(22, 55), 0, 7) if h.random() < .16 else ("Cycling", h.randint(35, 120), 0, 17) if h.random() < .05 else None; sport = sport if not 570 < i < 580 else None; long = sport[1] if sport else 0
         if sport: far = sport[2] or long * (.17 if sport[0] == "Running" else .33); w.place(w.add("health", "workout", int((d + timedelta(hours=sport[3], minutes=h.randint(0, 50))).timestamp()), sport[0], f"{long} min, {far:.1f} km"), CITY[0] + h.gauss(0, .015), CITY[1] + h.gauss(0, .02), "device")
         if h.random() < .93: up = max(0, round(h.gauss(24, 13))) + long; rings.append([key, round(max(60, h.gauss(360, 110)) + 7 * long), 450, up, 30, min(16, max(3, round(h.gauss(11, 2.5)))), 12]); w.measure("health", key, "minutes of exercise", up); w.measure("health", key, "metres walked", round(max(400, h.gauss(4600, 1700))))
+    s = random.Random(19); start = datetime(2021, 9, 1)   # Spotify: tastes that come and go, one song on repeat, and Night Kiosk late in the evening
+    for i in range((end - start).days):
+        d = start + timedelta(days=i); year = i / 365
+        if s.random() < .3: continue
+        love = {"The Paper Lanterns": 5, "Mira Sol": 1 + 2 * year, "Copper Tide": 7 if year < 1.6 else 0, "Ana Velde": 2, "Saltwater Choir": .8, "Pixel Orchard": 5 if 1.2 < year < 2.8 else .4, "Juno Park": 4 if year > 2.5 else 0}; late = s.random() < .3; t = int((d + timedelta(hours=s.uniform(22.5, 24.8) if late else s.uniform(8, 20))).timestamp()); on = s.choice(["iPhone or iPad", "iPhone or iPad", "Windows"]) if year > 1 else "Android"; heard = 0
+        for _ in range(s.randint(3, 22)):
+            who = "Night Kiosk" if late and s.random() < .5 else s.choices([*love], [*love.values()])[0]; song = "Glass Ferry" if 800 < i < 812 and s.random() < .5 else s.choice(ALBUM[who]); who = "The Paper Lanterns" if song == "Glass Ferry" else who
+            if s.random() < .25: w.add("spotify", "song_skipped", t, who, song); t += s.randint(3, 28); continue
+            long, full = s.randint(150, 260), s.random() < .8; long = long if full else s.randint(35, 140); w.play(w.add("spotify", "listen", t, who, song), long, who, s.random() < .35, full, s.random() < .5, on, "IS" if (d.year, d.month) in ((2022, 9), (2024, 9)) and 12 <= d.day < 20 else "FR"); heard += long; t += long + s.randint(0, 5)
+        if heard: w.measure("spotify", f"{d:%Y-%m-%d}", "minutes of music", round(heard / 60, 1))
     w.note("health_rings", json.dumps(rings)); w.note("demo", 1); w.note("messenger_me", "Robin Vale"); w.note("messenger_groups", json.dumps({"Sunday football": ["Noor Haddix", "Theo Marlowe", "Oskar Fenwick"], "Band practice": ["Noor Haddix", "Priya Lindqvist", "Yuki Arden"]}))
     w.note("instagram_labels", json.dumps(["Frequent travelers", "Interested in guitars", "New smartphone"])); w.note("instagram_advertisers", json.dumps(["Northwind Shoes", "Tiny Synth Co.", "Example Bank"])); w.note("instagram_places", json.dumps(["Lyon, France"]))
     n = w.n; w.finish(); print(f"Done: {n:,} made-up records")

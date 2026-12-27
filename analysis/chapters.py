@@ -13,7 +13,7 @@ from .watched import ranked
 WEEK, SHORT = 7, 8   # a chapter lasts eight weeks or more
 STRICT = 3            # weeks next to each other are alike, so a cut has to earn more than it would with separate weeks
 CAP = 3               # one thing that jumps, like a group chat replaced by a new one, can't make a chapter alone
-HOURS = ("after midnight", "in the morning", "in the afternoon", "in the evening"); STREAMS = ("dm_sent", "search", "watch", "ai_prompt", "post_like", "tiktok_watch", "game")
+HOURS = ("after midnight", "in the morning", "in the afternoon", "in the evening"); STREAMS = ("dm_sent", "search", "watch", "ai_prompt", "post_like", "tiktok_watch", "game", "listen")
 LOOKS = "('search','image_search','video_search','ai_search','ai_prompt','watch','post_like','game','store_search')"
 Monday = lambda d: (date.fromisoformat(d).toordinal() - 1) // WEEK
 
@@ -128,7 +128,7 @@ def stands(mean, parts, i):
     return sorted(((g, x, v - (sum(m[g, x] * w for m, w in rest) / total if rest else 0)) for (g, x), v in mean[i].items()), key=lambda t: -abs(t[2]))
 
 
-NIGHT = {"after midnight": "late nights", "in the morning": "mornings", "in the afternoon": "afternoons", "in the evening": "evenings"}; MUCH = {"dm_sent": "messages", "search": "Google searches", "watch": "YouTube videos", "ai_prompt": "AI prompts", "post_like": "likes", "tiktok_watch": "TikToks", "game": "games"}
+NIGHT = {"after midnight": "late nights", "in the morning": "mornings", "in the afternoon": "afternoons", "in the evening": "evenings"}; MUCH = {"dm_sent": "messages", "search": "Google searches", "watch": "YouTube videos", "ai_prompt": "AI prompts", "post_like": "likes", "tiktok_watch": "TikToks", "game": "games", "listen": "songs"}
 
 
 def naming(apart, words, taken):

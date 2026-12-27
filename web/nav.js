@@ -87,7 +87,7 @@ export function jumps(nodes) {
 
 // The finder. An empty box lists where you were and every page, so on a phone it's also the whole menu.
 let rows = [], at = 0, known = null;
-const KIND = { Person: ["People", "messenger", t => ({ who: t })], Subject: ["Mind", "fifth", t => ({ topic: t })], Channel: ["Watched", "google", t => ({ who: t })], Game: ["Watched", "claude", t => ({ q: t })], Place: ["Life", "instagram", t => ({ q: t })] };
+const KIND = { Person: ["People", "messenger", t => ({ who: t })], Subject: ["Mind", "fifth", t => ({ topic: t })], Channel: ["Watched", "google", t => ({ who: t })], Artist: ["Watched", "spotify", t => ({ who: t })], Game: ["Watched", "claude", t => ({ q: t })], Place: ["Life", "instagram", t => ({ q: t })] };
 // The names in someone's own data. They are asked for once, the first time the finder opens.
 const learn = () => known ??= get("home").then(d => Object.entries(d.find ?? {}).flatMap(([k, names]) => KIND[k] ? names.map(t => [k, t, plain(t.replace(/ \(group\)$/, ""))]) : [])).then(n => { known = n; if (seek.open && field.value.trim()) fill(); return n; }).catch(() => { known = null; });
 function named(q) {

@@ -145,26 +145,27 @@ def everywhere(db, count):
 
 @once
 def songs(db, a):
-    """Songs they stopped to name, and whether they went on to play them. The week before is the check against luck."""
-    asked = rows(db, "select ts, day, hour, who, text from rec where kind='song' order by ts"); known = [r for r in asked if r[3]]
+    """Songs they stopped to name, and whether they went on to play them, on YouTube or Spotify. The week before is the check against luck."""
+    from .music import mix, plays
+    music = mix(db); extra = music.pop("told") if (music := dict(music) if music else None) else []; asked = rows(db, "select ts, day, hour, who, text from rec where kind='song' order by ts"); known = [r for r in asked if r[3]]
     saved = playlists(db)
-    if not asked: return {"n": 0, "playlists": saved, "told": []}
+    if not asked: return {"n": 0, "playlists": saved, "mix": music, "told": ranked(extra)}
     bare = lambda x: re.sub(r"\(.*?\)|\[.*?\]", "", x)
-    played = [(t, d, fold(x), x, len(fold(bare(x)))) for t, d, x in db.execute("select ts, day, text from rec where kind in ('watch','search') and text<>'' order by ts")]; out, luck = [], 0
+    played = [(t, d, fold(x), x, len(fold(bare(x)))) for t, d, x in db.execute("select ts, day, text from rec where kind in ('watch','search') and text<>'' order by ts")]; played = sorted(played + [(p.ts, p.day, (f := fold(p.who + bare(p.song))), f"{p.song} by {p.who}", len(f)) for p in plays(db)]); out, luck = [], 0
     for t, d, h, who, text in known:
         short = fold(re.sub(r"\(.*?\)|\[.*?\]|\s-\s.*|\bfeat\b.*", "", text)); band = fold(re.split(r",|&|\bfeat\b", who)[0])
         if len(short) < 4: continue
         hits = [(p[0], p[1], p[3]) for p in played if short in p[2] and (band and band in p[2] or len(short) >= 8 and len(short) >= .55 * p[4])]
         after = [p for p in hits if p[0] - t > 15]; luck += any(-7 * 86400 < p[0] - t < 0 for p in hits)   # Google itself opens a search within seconds
         out.append({"song": text, "who": who, "day": d, "hour": h, "soon": any(p[0] - t < 7 * 86400 for p in after), "days": len({p[1] for p in after} | {d}) - 1, "last": after[-1][1] if after else None, "as": after[0][2] if after else None})
-    told = []; stuck = sorted((s for s in out if s["days"]), key=lambda s: -s["days"]); times = Counter((s["song"], s["who"]) for s in out).most_common(1); hours = Counter(r[2] for r in asked); soon = sum(s["soon"] for s in out)
+    told = extra; stuck = sorted((s for s in out if s["days"]), key=lambda s: -s["days"]); times = Counter((s["song"], s["who"]) for s in out).most_common(1); hours = Counter(r[2] for r in asked); soon = sum(s["soon"] for s in out)
     if stuck: s = stuck[0]; told.append((min(1, s["days"] / 8), f"{s['song']} stuck", f"You asked what it was on {{{s['day']}}}, then came back to it on {s['days']} later days."))
     if times and times[0][1] > 1: (x, w), n = times[0]; told.append((min(1, n / 5), f"You asked for {x} {n} times", f"By {w}. No other song made you ask as often."))
     if asked: told.append((.2 + (1 - len(known) / len(asked)) / 2, f"{len(asked) - len(known)} songs Google couldn't name", f"You asked {len(asked)} times and got an answer {len(known)} times."))
     seen, best = set(), []
     for s in stuck + sorted((s for s in out if s["soon"] and not s["days"]), key=lambda s: s["day"], reverse=True):
         if (s["song"], s["who"]) not in seen: seen.add((s["song"], s["who"])); best.append(s)
-    return {"playlists": saved, "n": len(asked), "known": len(known), "checked": len(out), "soon": soon, "luck": luck, "told": ranked(told), "hours": [hours[h] for h in range(24)], "stuck": best[:14], "every": sorted(out, key=lambda s: s["day"])[-120:], "gone": [s for s in reversed(out) if not s["soon"] and not s["days"]][:12]}
+    return {"mix": music, "heard": bool(plays(db)), "playlists": saved, "n": len(asked), "known": len(known), "checked": len(out), "soon": soon, "luck": luck, "told": ranked(told), "hours": [hours[h] for h in range(24)], "stuck": best[:14], "every": sorted(out, key=lambda s: s["day"])[-120:], "gone": [s for s in reversed(out) if not s["soon"] and not s["days"]][:12]}
 
 
 def playlists(db):

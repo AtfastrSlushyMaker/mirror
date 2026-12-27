@@ -37,8 +37,11 @@ def graph(db, a):
     for t, n in rows(db, f"select topic, count(*) from topic join rec on rec.id=rec where kind in {DONE} group by 1 order by 2 desc limit 16"): add("t:" + t, t, "topic", n)
     for t, d in db.execute(f"select topic, day from topic join rec on rec.id=rec where kind in {DONE} group by 1,2 having count(*)>=3"):
         if "t:" + t in nodes: days["t:" + t].add(d)
-    for kind, least, most in (("watch", 1, 18), ("game", 5, 10)):
-        for w, n in rows(db, f"select who, count(*) from rec where kind=? and who not in ('','Music') group by 1 having count(*)>={least} order by 2 desc limit {most}", kind): add(kind[0] + ":" + w, w, "channel" if kind == "watch" else "game", n)
+    for kind, least, most in (("watch", 1, 18), ("game", 5, 10), ("listen", 20, 14)):
+        for w, n in rows(db, f"select who, count(*) from rec where kind=? and who not in ('','Music') group by 1 having count(*)>={least} order by 2 desc limit {most}", kind): add(kind[0] + ":" + w, w, {"watch": "channel", "game": "game", "listen": "artist"}[kind], n)
+
+    for w, d in db.execute("select distinct who, day from rec where kind='listen'"):
+        if "l:" + w in nodes: days["l:" + w].add(d)
 
     def join(x, y, weight, why):
         k = tuple(sorted((x, y)))

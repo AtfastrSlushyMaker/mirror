@@ -7,10 +7,10 @@ from .common import AWAKE, rows
 from .graph import together
 from .watched import apart, gap, ranked
 
-NAMES = {"google": "Google", "instagram": "Instagram", "messenger": "Messenger", "facebook": "Facebook", "discord": "Discord", "tiktok": "TikTok", "x": "X", "chatgpt": "ChatGPT", "claude": "Claude", "health": "Apple Health"}
+NAMES = {"google": "Google", "instagram": "Instagram", "messenger": "Messenger", "facebook": "Facebook", "discord": "Discord", "tiktok": "TikTok", "x": "X", "chatgpt": "ChatGPT", "claude": "Claude", "health": "Apple Health", "spotify": "Spotify"}
 DOING = {"search": "searching", "image_search": "searching for images", "image_view": "opening images", "ai_prompt": "asking", "assistant": "talking to the Assistant", "map_search": "searching on Maps", "store_search": "searching the app store", "lens": "using Lens", "visit": "opening results", "watch": "watching videos", "game": "playing games", "directions": "asking for directions",
          "install": "installing apps", "dm_sent": "writing messages", "chat_sent": "writing in chats", "server_message": "writing in servers", "bot_command": "giving orders to bots", "voice_chat": "sitting in voice rooms", "call": "calling", "reaction": "reacting to messages", "comment": "commenting", "live_chat": "chatting in live streams", "comment_like": "liking comments", "post_like": "liking posts", "post_saved": "saving posts", "story_like": "liking stories", "instant": "reacting to instants", "video_like": "liking videos", "video_dislike": "disliking videos",
-         "vote": "voting in polls", "subscribe": "subscribing", "playlist_add": "adding to playlists", "follow": "following accounts", "post": "posting", "live_watch": "watching lives"}   # how to say each kind of action
+         "vote": "voting in polls", "subscribe": "subscribing", "playlist_add": "adding to playlists", "follow": "following accounts", "post": "posting", "live_watch": "watching lives", "listen": "playing music", "podcast": "playing podcasts"}   # how to say each kind of action
 name = lambda s: NAMES.get(s, s.replace("_", " ").capitalize())
 
 

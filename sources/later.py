@@ -3,10 +3,8 @@ import re, time
 from pathlib import Path
 from . import names
 
-LATER = {
-    "spotify": {"get": "One zip that starts with my_spotify_data.", "link": "https://www.spotify.com/account/privacy/", "steps": ["Sign in on Spotify's Account privacy page.", "Under Download your data, tick Extended streaming history. The normal history only covers one year.", "Press Request data, then confirm in the email Spotify sends you."], "wait": "Up to 30 days"},
-}
-SIGNS = (("spotify", re.compile(r"Streaming_?History.*\.json$", re.I)),)
+LATER = {}   # {service: a guide like HOW in the other files here}
+SIGNS = ()   # (service, a pattern for a file inside its export)
 PAGES = (("facebook", re.compile(r"(?:^|/)your_facebook_activity/.+\.html$")), ("instagram", re.compile(r"(?:^|/)your_instagram_activity/.+\.html$")), ("google", re.compile(r"/MyActivity\.html$")), ("tiktok", re.compile(r"(?:^|/)(?:user_data(?:_tiktok)?|Watch History|Browsing History)\.txt$")))
 PHOTOS = (("facebook", re.compile(r"(?:^|/)your_facebook_activity/")), ("instagram", re.compile(r"(?:^|/)(?:your_instagram_activity|media/(?:posts|stories|reels|other|profile))/")))   # the parts of a big export that hold no words
 PARTLY = re.compile(r"\.(?:crdownload|part|partial|download|opdownload|tmp)$", re.I)

@@ -103,6 +103,7 @@ There are more pages: sleep, places and trips, games, channels, interests over t
 | [ChatGPT](https://chatgpt.com/) | One zip | Minutes to a day |
 | [Claude](https://claude.ai/settings) | Several small zips | Minutes to a day |
 | [Apple Health](https://support.apple.com/guide/iphone/iph5ede58c3d/ios) | One zip, from your iPhone | Minutes |
+| [Spotify](https://www.spotify.com/account/privacy/), extended streaming history | One zip | Up to 30 days |
 
 > [!IMPORTANT]
 > For Google, change **My Activity** from HTML to **JSON** before you create the export. For Facebook and Instagram, choose **JSON** and **All time**. Google, Facebook and Instagram also need to be set to English while you ask. The window in Mirror shows every step.
@@ -114,7 +115,7 @@ One service is enough to start. To update later, press **Update** and pick the n
 - **It stays on your computer.** Only this computer can open the site, and it loads nothing from the internet, not even the map.
 - **One exception, off by default.** The setting **Look up logos online** asks Wikidata and DuckDuckGo about names that have no logo yet, such as a game or a company. It never asks about the people you talk to.
 - **Your exports are only read.** What Mirror takes from them goes into `mirror.db`, in the folder `Mirror` in your home folder, or in the Docker volume. `mirror-pages.db` beside it holds finished pages.
-- **Some things are left out.** Passwords and tokens with a label are masked, and searches with adult words are not stored. From Apple Health it only takes steps, distance, floors, rings, workouts and nights, never heart, cycle, medicine or medical records.
+- **Some things are left out.** Passwords and tokens with a label are masked, and searches with adult words are not stored. From Apple Health it only takes steps, distance, floors, rings, workouts and nights, never heart, cycle, medicine or medical records. From Spotify it never takes your IP address, name or payments.
 
 > [!WARNING]
 > `mirror.db` holds your chats as readable text and is not encrypted. Don't share it, and don't keep it in a folder that syncs to a place others can open.

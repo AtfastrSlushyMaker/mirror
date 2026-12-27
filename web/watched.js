@@ -3,6 +3,7 @@ import { columns } from "./charts.js";
 import { mark } from "./icons.js";
 import { openDay } from "./life.js";
 import { bars } from "./shapes.js";
+import { mixed } from "./spotify.js";
 import { also as fit, date, el, get, go, head, hot, link, month, nice, note, num, part, reveal, stats, svg, table, whole } from "./ui.js";
 
 const about = a => go("about", a); export const dated = t => t.replace(/\{([\d-]+)\}/g, (_, d) => date(d));
@@ -11,7 +12,7 @@ export const title = (told, or) => head(told[0]?.[0] ?? or, told[0] ? dated(told
 const linked = text => text.split(/(\{[\d-]+\})/).filter(Boolean).map(t => /^\{\d{4}-\d\d-\d\d\}$/.test(t) ? link(date(t.slice(1, -1)), () => openDay(t.slice(1, -1))) : dated(t));   // a full date opens that day
 export const also = told => told.length > 1 && fit(told.slice(1).map(([t, text]) => el("article", {}, el("h3", { text: t }), el("p", { class: "dim" }, linked(text)))));
 
-const APPS = { google: "Google", youtube: "YouTube", chatgpt: "ChatGPT", claude: "Claude", instagram: "Instagram", facebook: "Facebook", discord: "Discord", tiktok: "TikTok", x: "X", "google ai": "Google's AI", "play store": "Play Store", maps: "Maps", messenger: "Messenger" };
+const APPS = { google: "Google", youtube: "YouTube", chatgpt: "ChatGPT", claude: "Claude", instagram: "Instagram", facebook: "Facebook", discord: "Discord", tiktok: "TikTok", x: "X", "google ai": "Google's AI", "play store": "Play Store", maps: "Maps", messenger: "Messenger", spotify: "Spotify" };
 export const app = s => APPS[s] ?? nice(s), days = n => `${num(n)} day${n === 1 ? "" : "s"}`;
 
 // A line from the first day to the last. Every month with something in it is a mark, taller and brighter the more days it had.
@@ -64,10 +65,10 @@ function disc(songs) {
 
 export async function songs() {
   const d = await get("songs"), p = d.playlists, lists = p?.checked > 0 && part("Saved, and played again", `You came back to ${num(p.again)} of ${num(p.checked)} saved videos on a later day. Plays outside YouTube aren't in here.`, table(["Playlist", "Saved", "Played again", "Came back to most"], p.rows.map(r => [link(r.name || "No name", () => go("records", { kind: "playlist_add", q: r.name })), r.n, r.checked ? `${num(r.again)} of ${num(r.checked)}` : "", r.most ? link(`${r.most[0]}, ${days(r.most[1])}`, () => about({ q: r.most[0] })) : ""])));
-  if (!d.n) return [head("Songs", "This needs a Google export with songs you asked it to name."), lists];
+  if (!d.n) return [d.mix && d.told.length ? title(d.told, "Songs") : head("Songs", d.mix ? "What the music you play has to do with the rest of your data." : "This needs songs you asked Google to name, or Spotify together with another service."), d.mix && also(d.told), mixed(d.mix), lists];
   const peak = d.hours.indexOf(Math.max(...d.hours)), hh = h => String(h).padStart(2, "0") + ":00", card = s => el("li", {}, el("h3", { dir: "auto" }, link(s.song, () => about({ q: s.song }), "link")), el("p", { class: "dim" }, link(s.who, () => about({ who: s.who })), ", ", link(date(s.day), () => openDay(s.day))), s.as && el("small", { text: s.days ? `${num(s.days)} later day${s.days > 1 ? "s" : ""}` : "Right after" }));
   return [title(d.told, "Songs"), stats([[num(d.n), "times you asked"], [num(d.known), "songs named"], [num(d.soon), "looked up within a week"], [hh(peak), "the hour you ask most", () => go("records", { kind: "song", hour: peak })]]), disc(d.every), also(d.told),
     d.stuck.length > 0 && part("Songs that stuck", `You searched or played these after finding out the name. In the week before asking, the same check finds ${num(d.luck)}, so ${d.luck < d.soon / 2 ? "few are" : "some may be"} luck.`, el("ol", { class: "setlist" }, d.stuck.map(card))),
-    d.gone.length > 0 && part("Named, then left", "No sign of these again in your searches or YouTube. You may have played them somewhere else.", el("ol", { class: "setlist" }, d.gone.map(card))),
-    lists, part("When a song makes you ask", null, columns(d.hours.map((_, h) => hh(h)), [["Times asked", "var(--data)", d.hours]], { h: 220, pick: h => go("records", { kind: "song", hour: h }) }))];
+    d.gone.length > 0 && part("Named, then left", `No sign of these again in your searches${d.heard ? ", YouTube or Spotify" : " or YouTube"}. You may have played them somewhere else.`, el("ol", { class: "setlist" }, d.gone.map(card))),
+    mixed(d.mix), lists, part("When a song makes you ask", null, columns(d.hours.map((_, h) => hh(h)), [["Times asked", "var(--data)", d.hours]], { h: 220, pick: h => go("records", { kind: "song", hour: h }) }))];
 }

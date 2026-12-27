@@ -9,11 +9,11 @@ some = lambda *keys: lambda d: any(d.get(k) for k in keys)
 FULL = {"life": some("years"), "wrapped": some("years"), "chapters": some("chapters"), "evolution": some("years"), "photos": some("total"), "places": some("home"), "travel": some("home", "trips", "talk"), "relations": some("people"), "groups": some("n"),
         "graph": some("links"), "people": some("rows"), "taste": some("n", "tiktok"), "passed": lambda d: d.get("n") or (d.get("twice") or {}).get("n"), "profile": some("findings"), "drift": some("rows", "arcs"), "asking": some("topics", "jobs"),
         "curious": some("firsts", "holes", "back", "again", "held", "dives"), "links": some("pairs", "spikes"), "rhythm": some("heat"), "sleep": some("years"), "kinds": some("kinds"), "reflexes": some("n"), "meanwhile": some("n"), "attention": some("told"), "scrolling": some("parts"),
-        "body": some("metrics", "weight"), "fitness": some("n"), "algorithm": some("shown", "creators", "channels"), "channels": some("n"), "games": some("n", "looked"), "songs": some("n"), "companies": lambda d: any(d.get(k) for k in ("judged", "years", "companies", "advertisers"))}
+        "body": some("metrics", "weight"), "fitness": some("n"), "algorithm": some("shown", "creators", "channels"), "channels": some("n"), "games": some("n", "looked"), "songs": some("n", "mix"), "companies": lambda d: any(d.get(k) for k in ("judged", "years", "companies", "advertisers"))}
 NAME = {"drift": "interests", "links": "patterns"}   # pages whose data has another name than the page
 DO = {"talking": ("dm_sent", "chat_sent", "server_message", "call", "voice_chat"), "watching": ("watch", "tiktok_watch", "live_watch"), "playing": ("game",), "searching": ("search", "video_search", "image_search", "map_search", "store_search", "visit"), "asking an AI": ("ai_prompt", "ai_search"),
-      "liking posts": ("post_like", "story_like", "video_like", "x_like", "comment")}
-SECTION = {"talking": "People", "watching": "Watched", "playing": "Watched", "searching": "Mind", "asking an AI": "Mind", "liking posts": "Watched"}
+      "liking posts": ("post_like", "story_like", "video_like", "x_like", "comment"), "listening to music": ("listen",)}
+SECTION = {"talking": "People", "watching": "Watched", "playing": "Watched", "searching": "Mind", "asking an AI": "Mind", "liking posts": "Watched", "listening to music": "Watched"}
 
 
 def busy(db):

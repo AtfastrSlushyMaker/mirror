@@ -3,15 +3,23 @@ import { shine } from "./backdrop.js";
 import { brand } from "./icons.js";
 import { long, openDay } from "./life.js";
 import { bars } from "./shapes.js";
-import { args, date, el, get, go, head, link, note, num, part, pct, SERIES, table } from "./ui.js";
+import { args, date, el, get, go, head, link, note, num, part, pct, SERIES, stain, table } from "./ui.js";
 import { also, days, title } from "./watched.js";
 
 const about = a => go("about", a), one = x => x.toLocaleString("en", { maximumFractionDigits: x < 10 ? 1 : 0 });
 
+const AI = { chatgpt: "ChatGPT", claude: "Claude", google: "Gemini", x: "Grok" };
+function walked(m, slide, rank) {
+  const far = m.metres >= 1000, trained = `${num(m.trained)} ${m.trained === 1 ? "workout" : "workouts"}`, kinds = m.workouts.length > 0 && rank(m.workouts, () => go("fitness"), "times");
+  if (!m.days) return slide("You trained", `${num(m.trained)} times`, kinds, "var(--health)");
+  return slide(far ? "You walked" : "You took", far ? `${num(Math.round(m.metres / 1000))} km` : `${num(m.steps)} steps`, el("div", {}, el("p", { class: "dim", text: [far && m.steps > 0 && `${num(m.steps)} steps.`, `Counted on ${days(m.days)}.`, m.trained > 0 && `${trained}.`].filter(Boolean).join(" ") }),
+    m.best && el("button", { type: "button", class: "link", text: `Most on ${long(m.best[0])}: ${m.steps ? `${num(m.best[1])} steps` : `${one(m.best[1] / 1000)} km`}`, onclick: () => openDay(m.best[0]) }), kinds), "var(--health)");
+}
+
 export async function wrapped() {
   const d = await get("wrapped", args().year ? { year: args().year } : {}); if (!d.years.length) return [head("Wrapped", "A year needs at least 300 things in it.")];
   const slide = (say, big, more, tint) => el("section", { class: "scene slide", style: { "--tint": tint } }, el("p", { class: "says", text: say }), el("h2", { class: String(big).length > 9 ? "long" : null, text: big }), more);
-  const rank = (rows, open, unit) => el("ol", { class: "rank" }, rows.map(([name, n]) => el("li", {}, el("button", { type: "button", onclick: () => open(name) }, brand(name, 34), el("span", { text: name })), el("small", { text: `${num(n)} ${unit}` })))), more = d.before && d.total / d.before;
+  const rank = (rows, open, unit) => el("ol", { class: "rank" }, rows.map(([name, n]) => el("li", {}, el("button", { type: "button", onclick: () => open(name) }, brand(name, 34), el("span", { text: name })), el("small", { text: `${num(n)} ${n === 1 ? unit.replace(/s$/, "") : unit}` })))), more = d.before && d.total / d.before;
   const slides = [el("section", { class: "scene curtain slide", style: { "--tint": SERIES[0] } }, el("h1", { class: "year", text: d.year }), el("p", { class: "says", text: `${num(d.total)} things you did, on ${d.days} days.${more ? more > 1.1 ? ` ${one((more - 1) * 100)}% more than the year before.` : more < .9 ? ` ${one((1 - more) * 100)}% less than the year before.` : " About the same as the year before." : ""}` }),
     el("div", { class: "bar" }, d.years.map(y => el("button", { type: "button", class: "chip", "aria-current": y === d.year ? "true" : null, text: y, onclick: () => go("wrapped", { year: y }) })))),
     d.first && slide("It started with a search for", d.first[0], el("button", { type: "button", class: "link", text: long(d.first[1]), onclick: () => openDay(d.first[1]) }), SERIES[0]),
@@ -23,6 +31,12 @@ export async function wrapped() {
     d.channels.length > 0 && slide("You kept watching", d.channels[0][0], rank(d.channels.slice(1), who => about({ who }), "videos"), SERIES[3]),
     d.creators.length > 0 && slide("You liked most from", d.creators[0][0], rank(d.creators.slice(1), who => about({ who }), "likes"), SERIES[2]),
     d.games.length > 0 && slide("You played", d.games[0][0], rank(d.games.slice(1), q => about({ q }), "sessions"), SERIES[4]),
+    d.artists.length > 0 && slide("You played the music of", d.artists[0][0], el("div", {}, rank(d.artists.slice(1), who => about({ who }), "songs"), d.music > 0 && el("p", { class: "dim", text: `Out of ${num(d.music)} hours of music.` })), "var(--spotify)"),
+    d.songs.length > 0 && slide("On repeat", d.songs[0][0], rank(d.songs.slice(1).map(([s, , n]) => [s, n]), q => about({ q }), "plays"), "var(--spotify)"),
+    d.discord && (d.discord.hours >= 2 ? slide("You spent in Discord voice", `${num(d.discord.hours)} hours`, el("div", {}, el("p", { class: "dim", text: `On ${days(d.discord.evenings)}.${d.discord.servers.length ? " You wrote most in:" : ""}` }), rank(d.discord.servers.slice(0, 4), who => about({ who }), "messages")), "var(--discord)")
+      : slide("On Discord you wrote most in", d.discord.servers[0][0], rank(d.discord.servers.slice(1), who => about({ who }), "messages"), "var(--discord)")),
+    d.asked && slide("You asked an AI", `${num(d.asked.n)} times`, el("div", {}, el("p", { class: "dim", text: `On ${days(d.asked.days)}, most of all in ${date(d.asked.month[0])} with ${num(d.asked.month[1])}.` }), d.asked.per.length > 1 && rank(d.asked.per.map(([s, n]) => [AI[s] ?? s, n]), n => { const s = Object.keys(AI).find(k => AI[k] === n) ?? n; go(s); }, "questions")), stain(d.asked.per[0][0])),
+    d.moved && walked(d.moved, slide, rank),
     d.dive && slide("Your deepest dive", `${num(Math.max(1, d.dive.minutes))} minutes`, el("div", {}, el("p", { class: "dim", text: `${num(d.dive.n)} things about ${d.dive.name}, without a break of half an hour.` }), el("button", { type: "button", class: "link", text: long(d.dive.day), onclick: () => openDay(d.dive.day) })), SERIES[0]),
     d.metres > 100 && slide("Your thumb travelled", d.metres >= 1000 ? `${one(d.metres / 1000)} km` : `${num(d.metres)} m`, el("p", { class: "dim", text: `${num(d.feed)} videos and reels, one screen each. That's ${one(d.metres / 330)} Eiffel Towers.` }), SERIES[2]),
     slide("Your busiest day", num(d.busiest[1]), el("button", { type: "button", class: "link", text: long(d.busiest[0]), onclick: () => openDay(d.busiest[0]) }), SERIES[0]),

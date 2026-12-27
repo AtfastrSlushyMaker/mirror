@@ -17,10 +17,12 @@ TABLES = {
         "how": ("text", "device, home, work and guess are places you were at. looked and saved are places on a map."), "name": ("text", "The name of the place, when known.")}),
     "media": ("Photos and videos that belong to a record.", {"rec": ("number", "The record, same as rec.id."), "path": ("text", "The file in your export.")}),
     "voice": ("Who is behind a record when rec.who is a whole group.", {"rec": ("number", "The record, same as rec.id."), "name": ("text", "The person."), "about": ("number", "For a reaction, the message it was given to. Otherwise 0.")}),
+    "play": ("How a song or an episode was played on Spotify.", {"rec": ("number", "The record, same as rec.id."), "seconds": ("number", "How long it played."), "album": ("text", "The album."), "picked": ("number", "1 when a tap started it, 0 when it came by itself."), "finished": ("number", "1 when it played to the end."), "shuffle": ("number", "1 when shuffle was on."),
+        "device": ("text", "What it played on."), "country": ("text", "The country of the connection, as two letters.")}),
     "info": ("Lists and labels the import kept.", {"key": ("text", "The name of the list."), "value": ("text", "What is in it, often as JSON.")})}
 WRITES = {"insert", "update", "delete", "replace", "create", "drop", "alter", "attach", "detach", "pragma", "vacuum", "reindex", "analyze", "begin", "commit", "end", "rollback", "savepoint", "release"}
 ALIKE = {"date": "day", "time": "ts", "timestamp": "ts", "weekday": "wd", "person": "who", "sender": "who", "contact": "who", "channel": "who", "service": "source", "app": "source", "type": "kind", "message": "text", "content": "text", "title": "text", "link": "url",
-         "record": "rec", "records": "rec", "messages": "rec", "topics": "topic", "places": "place", "photos": "media", "metrics": "metric", "steps": "metric"}
+         "record": "rec", "records": "rec", "messages": "rec", "topics": "topic", "places": "place", "photos": "media", "metrics": "metric", "steps": "metric", "plays": "play", "songs": "play"}
 FUNCTIONS = "abs avg coalesce count date datetime group_concat instr julianday lag lead length lower ltrim max min nullif printf rank replace round row_number rtrim strftime substr sum total trim upper".split()
 WORDS = re.compile(r"""(?P<skip>\s+|--[^\n]*|/\*.*?(?:\*/|\Z))|(?P<quote>'(?:[^']|'')*'?|"(?:[^"]|"")*"?|`[^`]*`?|\[[^\]]*\]?)|(?P<word>[^\W\d]\w*)|(?P<number>\d[\w.]*)|(?P<end>;)|(?P<other>.)""", re.S)
 NAMES = {"chatgpt": "ChatGPT", "tiktok": "TikTok", "health": "Apple Health"}

@@ -1,7 +1,7 @@
 """What the owner opens right after something else, on any service, against what chance would give."""
 import math, statistics as st
 from collections import Counter, defaultdict
-from .common import DONE, NOBODY, rows
+from .common import DONE, HAND, NOBODY, rows
 from .phrases import enough
 from .watched import ranked
 
@@ -31,7 +31,7 @@ def app(x): return x.removesuffix(" chats")   # going from an app to its own cha
 def runs(db):
     """Everything the owner did, with things of the same sort in a row as one run: [action, from, to, day, count]. Google's own likes and votes happen while a video plays, so they stay inside it."""
     out, memo = [], {}
-    for t, s, k, d, u in db.execute(f"select ts, source, kind, day, case when kind in ('visit','search') then substr(url,1,60) else '' end from rec where kind in {DONE + ('tiktok_watch',)} order by ts, id"):
+    for t, s, k, d, u in db.execute(f"select ts, source, kind, day, case when kind in ('visit','search') then substr(url,1,60) else '' end from rec where kind in {DONE + ('tiktok_watch',)} and {HAND} order by ts, id"):
         x = action(s, k, u) if u else memo.get((s, k)) or memo.setdefault((s, k), action(s, k))
         if out and out[-1][0] == x and t - out[-1][2] <= REST: out[-1][2] = t; out[-1][4] += 1
         else: out.append([x, t, t, d, 1])

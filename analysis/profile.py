@@ -65,9 +65,10 @@ def told(area, page, function, trust):
 def others():
     from .fun import algorithm
     from .signals import companies, curious
+    from .music import spotify
     from .watched import channels, games, songs
     return [told("Rabbit holes", "curious", curious, "Medium. Subjects are groups of words that turn up together, found by counting."), told("Games", "games", games, "High for what the store kept."), told("Channels", "channels", channels, "High for the count. Autoplay counts too."),
-            told("Songs", "songs", songs, "Medium. Songs you played in an app that isn't connected are missing."), told("Companies", "companies", companies, "Medium. It can only compare words, so a label with no match may still fit you."), told("The algorithm", "algorithm", algorithm, "Medium. Only the views and likes the services kept.")]
+            told("Songs", "songs", songs, "Medium. Songs you played in an app that isn't connected are missing."), told("Music", "spotify", spotify, "High. It is Spotify's own list of what played."), told("Companies", "companies", companies, "Medium. It can only compare words, so a label with no match may still fit you."), told("The algorithm", "algorithm", algorithm, "Medium. Only the views and likes the services kept.")]
 
 
 def profile(db, a):

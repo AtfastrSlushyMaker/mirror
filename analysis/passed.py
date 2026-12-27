@@ -6,10 +6,10 @@ from .phrases import enough
 from .watched import ranked
 
 CODES = {"youtube": re.compile(r"(?:youtube\.com/(?:watch\?(?:\S*?&)?v=|shorts/|live/|embed/)|youtu\.be/)([\w-]{11})"), "instagram": re.compile(r"instagram\.com/(?:[\w.]+/)?(?:reels?|p|tv)/([\w-]{6,})"),
-         "tiktok": re.compile(r"tiktok(?:v)?\.com/\S*?video/(\d{15,})"), "facebook": re.compile(r"facebook\.com/(?:watch/?\?(?:\S*?&)?v=|reel/|[\w.]+/videos/(?:[\w.-]+/)?)(\d{8,})"), "x": re.compile(r"(?:twitter|x)\.com/\w+/(?:web/)?status/(\d{8,})")}
-SITE = {"youtube": "YouTube", "instagram": "Instagram", "tiktok": "TikTok", "facebook": "Facebook", "x": "X"}
+         "tiktok": re.compile(r"tiktok(?:v)?\.com/\S*?video/(\d{15,})"), "facebook": re.compile(r"facebook\.com/(?:watch/?\?(?:\S*?&)?v=|reel/|[\w.]+/videos/(?:[\w.-]+/)?)(\d{8,})"), "x": re.compile(r"(?:twitter|x)\.com/\w+/(?:web/)?status/(\d{8,})"), "spotify": re.compile(r"open\.spotify\.com/(?:intl-\w+/)?(?:track|episode)/([A-Za-z0-9]{22})")}
+SITE = {"youtube": "YouTube", "instagram": "Instagram", "tiktok": "TikTok", "facebook": "Facebook", "x": "X", "spotify": "Spotify"}
 SHORT = re.compile(r"(?:vm|vt)\.tiktok\.com/|fb\.watch/")   # the code is hidden, so these can't be matched
-SAW, LIKED = ("watch", "tiktok_watch", "visit", "reel_shown", "video_shown", "post_shown"), ("post_like", "video_like", "post_saved", "x_like", "playlist_add", "repost")
+SAW, LIKED = ("watch", "tiktok_watch", "visit", "reel_shown", "video_shown", "post_shown", "listen", "podcast"), ("post_like", "video_like", "post_saved", "x_like", "playlist_add", "repost")
 ASK = "('search','video_search','store_search','map_search','ai_search','ai_prompt','profile_search')"
 
 
@@ -23,7 +23,7 @@ def gather(db):
         for c in codes(u):
             if k in SAW: seen[c].append(t)
             else: liked.setdefault(c, t)
-            if (who or text) and (k in ("watch", "post_like") or c not in about) and not text.startswith("http"): about[c] = (who, text)
+            if (who or text) and (k in ("watch", "post_like", "listen") or c not in about) and not text.startswith("http"): about[c] = (who, text)
     links, had = [], set()
     for t, day, mine, who, name, text, u in db.execute("select ts, day, kind='dm_sent', who, coalesce(voice.name,''), text, url from rec left join voice on voice.rec=rec.id where kind in ('dm_sent','dm_received') and (url<>'' or text like '%http%') order by ts, id"):
         both = f"{text} {u}"; blind += bool(SHORT.search(both))
@@ -43,7 +43,7 @@ def passed(db, a):
     fate = lambda l: "after" if any(t >= l[0] for t in seen.get(l[5], ())) or liked.get(l[5], 0) >= l[0] else "before" if l[5] in seen or l[5] in liked else "not"
     first, flow = {}, defaultdict(Counter)
     for l in got:
-        s = l[5][0]; known = s in ("youtube", "tiktok") and l[0] >= since.get(s, 1e18) and l[0] <= until[s] or s == "instagram" and liked
+        s = l[5][0]; known = s in ("youtube", "tiktok", "spotify") and l[0] >= since.get(s, 1e18) and l[0] <= until[s] or s == "instagram" and liked
         if known and l[4] not in NOBODY and (l[4], l[5]) not in first: first[l[4], l[5]] = l; flow[l[4]][s, fate(l)] += 1
     people = []
     for w, c in flow.items(): n = sum(c.values()); ways = {k: sum(v for (_, f), v in c.items() if f == k) for k in ("after", "before", "not")}; people.append({"who": w, "n": n, **ways, "low": lower(ways["after"], n)})

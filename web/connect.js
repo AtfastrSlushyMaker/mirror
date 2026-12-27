@@ -50,6 +50,7 @@ async function read(without) {
   let d = await ask(); while (d.state === "running") { await rest(700); d = await ask(); }
   d = await ask("/api/services", without ? { without } : {}); while (d.state === "running") { for (const j of jobs) j.run = d.run; changed(); await rest(400); d = await ask(); }
   const r = d.state === "done" && d.run?.result, lost = d.state === "failed" ? d.run?.lost : null;
+  if (r) dispatchEvent(new Event("imported"));
   for (const j of jobs) {
     const bad = r && j.into.find(s => r.failed[s]); j.live = false; j.run = d.run; j.stage = r && !bad ? "done" : "stuck"; j.lost = lost; const gave = new Map(); for (const s of r ? j.into : []) for (const [k, n] of Object.entries(r.readers[s]?.gave ?? {})) gave.set(k, (gave.get(k) ?? 0) + n); j.n = [...gave].sort((a, b) => b[1] - a[1]);
     j.text = r ? bad && r.failed[bad] : lost ? null : d.state === "stopped" ? "Stopped. Nothing was changed." : `The import stopped, and nothing was changed. ${d.lines.at(-1) ?? ""}`;

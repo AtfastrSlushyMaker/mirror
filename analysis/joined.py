@@ -2,7 +2,7 @@
 import math
 from statistics import NormalDist
 
-WORDS = {"google": "Google", "chatgpt": "ChatGPT", "claude": "Claude", "messenger": "Messenger", "instagram": "Instagram", "facebook": "Facebook", "discord": "Discord", "tiktok": "TikTok", "x": "X", "health": "Apple Health"}
+WORDS = {"google": "Google", "chatgpt": "ChatGPT", "claude": "Claude", "messenger": "Messenger", "instagram": "Instagram", "facebook": "Facebook", "discord": "Discord", "tiktok": "TikTok", "x": "X", "health": "Apple Health", "spotify": "Spotify"}
 LUCK = .05   # the share of findings allowed to be luck, over everything that was tested together
 
 

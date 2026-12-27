@@ -19,7 +19,7 @@ def evolution(db, a):
         prev = share.get(y - 1); moved = sorted((share[y][t] - prev[t], t) for t in set(share[y]) | set(prev)) if prev and y - 1 in years else []
         top = lambda kind, col, n: rows(db, f"select {col}, count(*) from rec where year=? and kind=? and {col}<>'' group by lower({col}) order by 2 desc, min(ts) limit {n}", y, kind)
         first = rows(db, "select text, day from rec where year=? and kind='search' order by ts limit 1", y)
-        busiest = rows(db, "select day, count(*) from rec where year=? and kind not in ('device_access','auto_search','video_ad','dm_received') group by 1 order by 2 desc limit 1", y)
+        busiest = rows(db, "select day, count(*) from rec where year=? and kind not in ('device_access','auto_search','video_ad','dm_received','song_skipped') group by 1 order by 2 desc limit 1", y)
         out.append({"year": y, "topics": [[t, round(n, 1)] for t, n in share[y].most_common(6)], "up": [t for x, t in moved[::-1][:3] if x > 2], "down": [t for x, t in moved[:3] if x < -2],
                     "night": clock(st.median(late[y])) if len(late[y]) >= 60 else None, "words": words.get(y, []), "searches": top("search", "text", 8), "channels": top("watch", "who", 5), "games": top("game", "who", 4),
                     "first": first[0] if first else None, "busiest": busiest[0] if busiest else None,

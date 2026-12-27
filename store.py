@@ -18,6 +18,7 @@ create table metric(source text not null, day text not null, name text not null,
 create table place(rec integer not null, lat real not null, lng real not null, how text not null, name text not null);
 create table media(rec integer not null, path text not null);
 create table voice(rec integer not null, name text not null, about integer not null);
+create table play(rec integer primary key, seconds integer not null, album text not null, picked integer, finished integer, shuffle integer, device text not null, country text not null);
 create table apart(slot integer primary key);
 create table info(key text primary key, value text not null);
 """
@@ -35,7 +36,7 @@ SECRETS = [re.compile(p) for p in (
     r"\b(?:gh[pousr]_|github_pat_|sk-|xox[abp]-|AIza|AKIA|glpat-)[\w-]{12,}", r"\beyJ[\w-]{10,}\.[\w-]{10,}\.[\w-]+",
     r"-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|\Z)",
     r"(?i)(?<=\b(?:pass|pswd))\s*[:=]\s*\S+", r"(?i)(?<=password)(?:\s+is|\s*[:=])\s*\S+", r"(?i)(?<=\bmot de passe)(?:\s+est|\s*[:=])\s*\S+", r"(?i)(?<=\bmdp)\s*[:=]?\s*\S+")]
-TABLES = ("rec", "topic", "metric", "place", "media", "voice")
+TABLES = ("rec", "topic", "metric", "place", "media", "voice", "play")
 HINT = anywhere(r"://[^/\s:@]+:|bearer|pass|pswd|mdp|secret|api|token|gh[pousr]_|github_pat_|sk-|xox[abp]-|glpat-|aiza|akia|eyj|-----begin")   # without one of these there is nothing to hide
 PHRASE = re.compile(r"(?:\b(?:\d{1,2}[.):]?\s*)?[a-z]{3,8}\b[\s,]*){12,24}")
 
@@ -99,6 +100,10 @@ class Writer:
         """The person behind a record when `who` is a whole group. For a reaction, about is the message it was given to."""
         if rec: self.voices.append((rec, name or "", about or 0))
 
+    def play(self, rec, seconds, album="", picked=None, finished=None, shuffle=None, device="", country=""):
+        """How a song or an episode was played: for how long, whether it took a tap to start, and whether it reached the end. None when the export doesn't say."""
+        if rec: self.db.execute("insert into play values(?,?,?,?,?,?,?,?)", (rec, round(seconds), album or "", picked, finished, shuffle, device or "", country or ""))
+
     def picture(self, rec, path, inside=None):
         """A photo or video that belongs to a record: a file in the export folder, or a file inside a zip. Voice notes and documents are skipped."""
         if inside:
@@ -158,4 +163,5 @@ def photo(path):
 def read(path):
     db = sqlite3.connect(Path(path).resolve().as_uri() + "?mode=ro", uri=True, check_same_thread=False); db.row_factory = sqlite3.Row
     db.execute("pragma mmap_size=268435456"); db.execute("pragma cache_size=-65536"); db.execute("pragma temp_store=memory")   # read the file in place instead of in small pieces
+    if not db.execute("select 1 from sqlite_master where name='play'").fetchone(): db.execute("create temp table play(rec integer primary key, seconds, album, picked, finished, shuffle, device, country)")   # a database from before Mirror could read songs
     return db

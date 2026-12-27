@@ -4,10 +4,10 @@ import math, statistics as st
 from collections import Counter, defaultdict
 from datetime import date, timedelta
 from statistics import NormalDist
-from .common import AWAKE, local, offset
+from .common import AWAKE, HAND, local, offset
 
 # Left out: installs and purchases, which also happen on their own, and likes on X, which carry the date of the post.
-SIGNS = tuple(k for k in AWAKE if k not in ("install", "purchase")) + ("map_view", "other_search", "page_like", "group_visit", "group_join", "group_leave", "profile_visit", "market_view", "friend_request", "friend_declined", "unfriend", "poke_sent", "unsent")
+SIGNS = tuple(k for k in AWAKE if k not in ("install", "purchase")) + ("map_view", "other_search", "page_like", "group_visit", "group_join", "group_leave", "profile_visit", "market_view", "friend_request", "friend_declined", "unfriend", "poke_sent", "unsent", "song_skipped")
 TUBE = ("watch", "video_like", "video_dislike", "comment", "live_chat", "comment_like", "subscribe", "playlist_add", "vote")
 EPOCH = date(1970, 1, 1)
 
@@ -23,7 +23,7 @@ def iso(d): return str(EPOCH + timedelta(d))
 
 def minutes(db, more="1=1"):
     """[(minute on this computer's clock, source, kind)], every busy minute once per kind, in order."""
-    return sorted((m + offset(m // 15) // 60, s, k) for m, s, k in db.execute(f"select ts/60, source, kind from rec where kind in {SIGNS} and {more} group by 1,2,3"))
+    return sorted((m + offset(m // 15) // 60, s, k) for m, s, k in db.execute(f"select ts/60, source, kind from rec where kind in {SIGNS} and {HAND} and {more} group by 1,2,3"))
 
 
 def by_year(marks):

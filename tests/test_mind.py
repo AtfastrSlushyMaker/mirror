@@ -88,6 +88,20 @@ class Mind(unittest.TestCase):
         db = self.made(fill); found = [(e["day"], e["text"]) for y in PAGES["life"](db, {})["years"] for e in y["events"] if e["kind"] == "game"]; self.assertEqual(found, [("2019-03-01", "You start playing Tile Harbor")])
         w = PAGES["wrapped"](db, {}); self.assertEqual([x[0] for x in w["games"]], ["Tile Harbor"]); self.assertEqual([x[0] for x in w["creators"]], ["Someone Else"])
 
+    def test_wrapped_has_a_slide_for_what_the_year_holds(self):
+        """Movement, AI and Discord only show up with their data, and two services that counted the same steps count once."""
+        def busy(w):
+            for i in range(320): w.add("google", "search", T + i * 3600, "", f"thing {i}")
+            for i in range(40):
+                day = str(date.fromtimestamp(T + i * DAY)); w.measure("google", day, "steps", 1000); w.measure("health", day, "steps", 2000 + i); w.measure("health", day, "metres walked", 1500); w.measure("discord", day, "minutes in voice", 60)
+                w.add("chatgpt", "ai_prompt", T + i * DAY, "a chat", f"question {i}"); w.add("discord", "server_message", T + i * DAY, "Night Shift", "hello")
+            for i in range(9): w.add("health", "workout", T + i * DAY, "Rowing")
+        w = PAGES["wrapped"](self.made(busy), {}); self.assertEqual((w["moved"]["steps"], w["moved"]["metres"], w["moved"]["days"], w["moved"]["best"][1], w["moved"]["workouts"]), (80780, 60000, 40, 2039, [["Rowing", 9]] if isinstance(w["moved"]["workouts"][0], list) else [("Rowing", 9)]))
+        self.assertEqual((w["asked"]["n"], w["asked"]["days"]), (40, 40)); self.assertEqual((w["discord"]["hours"], w["discord"]["servers"][0][0]), (40, "Night Shift"))
+        def plain(w):
+            for i in range(320): w.add("google", "search", T + i * 3600, "", f"thing {i}")
+        w = PAGES["wrapped"](self.made(plain), {}); self.assertEqual((w["moved"], w["asked"], w["discord"]), (None, None, None))
+
     def test_each_search_box_has_a_job(self):
         def fill(w):
             for i in range(150):

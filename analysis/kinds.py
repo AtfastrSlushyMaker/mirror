@@ -7,7 +7,7 @@ from .watched import ranked
 
 # What each group of kinds is about. A new kind of record that isn't here still counts for the hours and the size of a day.
 SORTS = {"messages": ("dm_sent", "chat_sent", "server_message", "call", "voice_chat", "reaction", "instant", "story_answer"), "videos": ("watch", "tiktok_watch", "live_watch", "series_watch"), "searches": ("search", "image_search", "image_view", "visit", "lens", "store_search", "video_search", "ai_search", "map_search", "directions"),
-         "AI": ("ai_prompt", "assistant"), "likes": ("post_like", "video_like", "story_like", "comment_like", "video_dislike", "vote", "post_saved"), "games": ("game",)}
+         "AI": ("ai_prompt", "assistant"), "likes": ("post_like", "video_like", "story_like", "comment_like", "video_dislike", "vote", "post_saved"), "games": ("game",), "music": ("listen",)}
 PARTS = ("after midnight", "in the morning", "in the afternoon", "in the evening")   # 00 to 06, 06 to 12, and so on; a day here runs from 06:00 to 06:00
 SEED, SAMPLE = 7, 700
 CLOCK = .6   # the four parts of a day always add up to one, so together they count like the others
@@ -127,7 +127,7 @@ def run(ds):
     return best
 
 
-SAY = {"messages": "chatting", "videos": "watching", "searches": "looking things up", "AI": "asking AI", "likes": "liking posts", "games": "playing"}
+SAY = {"messages": "chatting", "videos": "watching", "searches": "looking things up", "AI": "asking AI", "likes": "liking posts", "games": "playing", "music": "listening to music"}
 WHEN = {"after midnight": "Late nights", "in the morning": "Early days", "in the afternoon": "Afternoon days", "in the evening": "Evening days"}
 
 

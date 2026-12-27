@@ -12,8 +12,8 @@ from .watched import ranked
 
 FULL = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 MOVING = ("steps", "metres walked", "floors climbed", "minutes of exercise", "move minutes")   # counted by a phone or a watch. A day without any of them wasn't measured, and a day with only some had none of the others
-PART = {"minutes in voice": "talking", "minutes playing": "playing", "minutes with Claude": "asking an AI"}   # what the importers' own measurements are a part of, so that neither is held against the other
-CALL = {"steps": ("Steps", "steps"), "metres walked": ("Distance on foot", "distance on foot"), "floors climbed": ("Floors climbed", "floors climbed"), "minutes of exercise": ("Exercise", "exercise"), "move minutes": ("Time moving", "time moving")}
+PART = {"minutes in voice": "talking", "minutes playing": "playing", "minutes with Claude": "asking an AI", "minutes of music": "listening to music"}   # what the importers' own measurements are a part of, so that neither is held against the other
+CALL = {"steps": ("Steps", "steps"), "metres walked": ("Distance on foot", "distance on foot"), "floors climbed": ("Floors climbed", "floors climbed"), "minutes of exercise": ("Exercise", "exercise"), "move minutes": ("Time moving", "time moving"), "minutes of music": ("Music", "music"), "minutes of podcasts": ("Podcasts", "podcasts")}
 LEAST, WEAK = 90, .1   # days a comparison needs, and the smallest link worth a mention
 number = lambda s: (date.fromisoformat(s) - EPOCH).days
 iso = lambda d: str(EPOCH + timedelta(d))

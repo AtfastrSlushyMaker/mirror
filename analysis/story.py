@@ -16,7 +16,7 @@ GAP = 45 * 60   # a pause this long starts a new sitting
 def day(db, a):
     """One day as a story: each sitting with what was done, who was written to, what it was about, where, and the photos."""
     d = a.get("day") or (rows(db, "select day from rec where kind not in ('device_access','auto_search') order by day desc limit 1") or [[None]])[0][0]; w, p = filters({})
-    data = rows(db, f"select id, ts, source, kind, who, substr(text,1,240), url from rec where {w} and day=? and kind<>'device_access' and kind<>'auto_search' order by ts, id", *p, d)
+    data = rows(db, f"select id, ts, source, kind, who, substr(text,1,240), url from rec where {w} and day=? and kind not in ('device_access','auto_search','song_skipped') order by ts, id", *p, d)
     tags, pics, spots = defaultdict(list), defaultdict(list), {}
     for r, t in db.execute("select rec, topic from topic join rec on rec.id=rec where day=?", (d,)): tags[r].append(t)
     for m, r in db.execute("select media.rowid, rec from media join rec on rec.id=rec where day=?", (d,)): pics[r].append(m)
@@ -31,7 +31,7 @@ def day(db, a):
         s["items"] = [[r[1], r[2], r[3], r[4], r[5]] for r in x if r[3] not in ("dm_received", "reaction", "bot_command") and r[5]][:60]
     near = lambda sign, order: (rows(db, f"select day from rec where day{sign}? order by day {order} limit 1", d) or [[None]])[0][0]
     usual = [n for n, in db.execute(f"select count(*) from rec where year=? and kind in {DONE} group by day", (int(d[:4]),))] if d else []; mine = rows(db, f"select count(*) from rec where day=? and kind in {DONE}", d)[0][0]; new = []
-    for kind, kinds in (("person", ("dm_sent", "dm_received")), ("channel", ("watch", "watch"))):   # everyone of that day at once: one look through the records, not one each
+    for kind, kinds in (("person", ("dm_sent", "dm_received")), ("channel", ("watch", "watch")), ("artist", ("listen", "listen"))):   # everyone of that day at once: one look through the records, not one each
         names = json.dumps(sorted({r[4] for r in data if r[4] and r[3] in kinds}))
         if names != "[]": new += [[who, kind, days] for who, first, days in db.execute(f"select who, min(day), count(distinct day) from rec where kind in {kinds} and who in (select value from json_each(?)) group by 1", (names,)) if first == d and days >= 10]
     ends = rows(db, "select min(day), max(day) from rec")[0]; others = [f"{y}{d[4:]}" for y in range(int(ends[0][:4]), int(ends[1][:4]) + 1) if y != int(d[:4])] if d else []   # named one by one, so the index on days finds them
@@ -65,6 +65,8 @@ def life(db, a):
     for k, total, start, top, n, last in arrivals("game", "select who, month, count(*) from rec where kind='game' and who<>'' group by 1,2", "", 8, 2):
         if k != LAUNCHER: say(min(start, since.get(fold(k), start)) + "-01", "game", f"You start playing {k}", total * 40, q=k)
     for k, total, start, top, n, last in arrivals("channel", "select who, month, count(*) from rec where kind='watch' and who<>'' group by 1,2", "", enough(seen, .0015, 12), 3): say(top + "-10", "watch", f"{k}: {n} videos in one month", n * 12, who=k)
+    heard = size("'listen'")
+    for k, total, start, top, n, last in arrivals("artist", "select who, month, count(*) from rec where kind='listen' and who<>'' group by 1,2", "", enough(heard, .003, 20), 4): say(top + "-12", "listen", f"{k}: {n} songs in one month", n * 12, who=k)
     month = dict(rows(db, f"select month, count(*) from rec where {w} and kind in ('search','ai_prompt','ai_search','watch') group by 1", *p)); share = defaultdict(dict); quiet = max(20, .25 * st.median(month.values())) if month else 0
     for t, m, n in db.execute("select topic, month, count(*) from topic join rec on rec.id=rec where kind in ('search','ai_prompt','ai_search','watch') group by 1,2"):
         if month.get(m, 0) >= quiet: share[t][m] = n / month[m]

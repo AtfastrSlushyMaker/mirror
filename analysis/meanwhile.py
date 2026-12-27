@@ -1,7 +1,7 @@
-"""What happens on the other apps while a call or a game is going on, against the same hours in the weeks around it, and how the night goes after it."""
+"""What happens on the other apps while a call, a game or music is going on, against the same hours in the weeks around it, and how the night goes after it."""
 import bisect, math, statistics as st
 from collections import Counter, defaultdict
-from .common import AWAKE, NOBODY, local, rows
+from .common import AWAKE, HAND, NOBODY, local, rows
 from .discord import merged
 from .phrases import private
 from .reflexes import action, app
@@ -21,8 +21,9 @@ def spans(db):
         if s[1] - t < SLOT: continue
         (games if k == "game" else calls).append(s)
         if w not in NOBODY: one[k == "game", w].append(s)
+    music = [(t, t + s) for t, s in db.execute("select ts, seconds from play join rec on rec.id=play.rec order by ts")]
     size = lambda v: sum(b - a for a, b in v) / 3600; out = {}
-    for name, v in (("calls", calls), ("games", games)):
+    for name, v in (("calls", calls), ("games", games), ("music", music)):
         if size(v := merged(v)) >= HOURS: out[name, None] = v
     for game in (True, False):
         for w, v in sorted(((w, merged(v)) for (g, w), v in one.items() if g == game), key=lambda x: -size(x[1]))[:6]:
@@ -38,21 +39,21 @@ def meanwhile(db, a):
     every = spans(db)
     if not every: return {"n": 0}
     used, up, memo, src = defaultdict(set), set(), {}, defaultdict(Counter)
-    for t, s, k, u in db.execute(f"select distinct ts/{SLOT}, source, kind, case when kind in ('visit','search') then substr(url,1,60) else '' end from rec where kind in {AWAKE}"):
-        up.add(t)
-        if k in (*TALK, "game"): src["game" if k == "game" else "call"][s] += 1; continue
+    for t, s, k, u, own in db.execute(f"select distinct ts/{SLOT}, source, kind, case when kind in ('visit','search') then substr(url,1,60) else '' end, {HAND} from rec where kind in {AWAKE}"):
+        if own: up.add(t)
+        if k in (*TALK, "game", "listen", "podcast"): src["game" if k == "game" else "music" if k in ("listen", "podcast") else "call"][s] += 1; continue
         x = app(action(s, k, u) if u else memo.get((s, k)) or memo.setdefault((s, k), action(s, k))); used[x].add(t)
     first, last = {x: min(v) for x, v in used.items()}, {x: max(v) for x, v in used.items()}; inside = {k: slots(v) for k, v in every.items()}
     for v in inside.values(): up |= v
     line = sorted(up); awake = lambda t: (i := bisect.bisect_left(line, t - NEAR)) < len(line) and line[i] <= t + NEAR
     known = {}; out, tests = {}, []
     for key, busy in inside.items():
-        both = inside.get(("games", None) if key[0] in ("games", "game") else ("calls", None), busy); pairs = []
+        both = inside.get(({"game": "games", "with": "calls"}.get(key[0], key[0]), None), busy); pairs = []
         for t in busy:   # the same weekday and hour, up to four weeks before and after, when they were up but not doing this
             c = [y for k in (1, 2, 3, 4) for y in (t - k * WEEK, t + k * WEEK) if y not in both and (known[y] if y in known else known.setdefault(y, awake(y)))]
             if len(c) >= 2: pairs.append((t, c))
         if len(pairs) * SLOT < HOURS * 3600 / 2: continue
-        out[key] = {"hours": round(len(busy) * SLOT / 3600), "compared": round(len(pairs) * SLOT / 3600), "rows": []}
+        whole = sum(b - a for a, b in every[key]) / 3600; out[key] = {"hours": round(whole), "compared": round(whole * len(pairs) / len(busy)), "rows": []}
         for x, v in used.items():
             day, hit, want, n = defaultdict(float), 0, 0, 0
             for t, c in pairs:
@@ -65,10 +66,10 @@ def meanwhile(db, a):
     subjects = about(db, inside); nights = after(db, every); told, kinds = [], []
     for (what, who), d in out.items():
         d["rows"].sort(key=lambda r: -r[1]); d["subjects"] = subjects.get((what, who), [])
-        on = src["game" if what in ("games", "game") else "call"]   # the app that keeps the calls or the games is open anyway
+        on = src["game" if what in ("games", "game") else "music" if what == "music" else "call"]   # the app that keeps the calls or the games is open anyway
         here = {app(action(s, "chat_sent" if s == "discord" else "dm_sent")) for s, n in on.items() if n >= .3 * sum(on.values())}; d["rows"] = [r for r in d["rows"] if r[0] not in here]
         if d["rows"] or d["subjects"]: kinds.append({"what": what, "who": who, **d})
-    during = {"calls": "while you're in a call", "games": "while you play", "game": "while you play {}", "with": "while you're in a call with {}"}
+    during = {"music": "while music plays", "calls": "while you're in a call", "games": "while you play", "game": "while you play {}", "with": "while you're in a call with {}"}
     for k in kinds:
         when = during[k["what"]].format(k["who"]); whole = k["who"] is None
         if k["rows"]:

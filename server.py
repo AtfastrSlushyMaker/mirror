@@ -25,7 +25,7 @@ HEADERS = {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Re
            "Content-Security-Policy": "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"}
 
 
-SLOW = ("home", "life", "chapters", "reflexes", "kinds", "meanwhile", "passed", "places", "trails", "evolution", "days", "relations", "graph", "people", "profile", "drift", "eras", "curious", "links", "rhythm", "sleep", "attention", "scrolling", "body", "algorithm", "wrapped", "google", "instagram", "messenger", "tiktok", "chatgpt", "claude", "health", "x", "options", "asking", "taste", "games", "channels", "songs", "groups", "facebook", "discord", "travel", "companies", "photos", "frame")
+SLOW = ("home", "life", "chapters", "reflexes", "kinds", "meanwhile", "passed", "places", "trails", "evolution", "days", "relations", "graph", "people", "profile", "drift", "eras", "curious", "links", "rhythm", "sleep", "attention", "scrolling", "body", "algorithm", "wrapped", "spotify", "google", "instagram", "messenger", "tiktok", "chatgpt", "claude", "health", "x", "options", "asking", "taste", "games", "channels", "songs", "groups", "facebook", "discord", "travel", "companies", "photos", "frame")
 
 
 def make(path, port=PORT, keep=False):

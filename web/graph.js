@@ -4,7 +4,7 @@ import { room, sharp, stage } from "./stage.js";
 import { el, get, go, head, note, num, SERIES, table } from "./ui.js";
 import { also, dated } from "./watched.js";
 
-const TYPES = { person: ["People", SERIES[1], "messages"], topic: ["Subjects", SERIES[0], "things"], found: ["Subjects found in your words", SERIES[4], "days"], channel: ["Channels", SERIES[2], "videos"], game: ["Games", SERIES[3], "sessions"] };
+const TYPES = { person: ["People", SERIES[1], "messages"], topic: ["Subjects", SERIES[0], "things"], found: ["Subjects found in your words", SERIES[4], "days"], channel: ["Channels", SERIES[2], "videos"], game: ["Games", SERIES[3], "sessions"], artist: ["Artists", "var(--spotify)", "songs"] };
 const open = n => go("about", n.type === "topic" ? { topic: n.name } : n.type === "game" ? { q: n.name } : n.type === "found" ? { q: n.q } : { who: n.name });
 
 // Each circle gets its own ground, then its dots settle inside it. The same data always gives the same picture.

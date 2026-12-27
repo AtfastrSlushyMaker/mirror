@@ -29,7 +29,7 @@ export async function chapters() {
 }
 
 // Kinds of days: every kind as the shape of its 24 hours, and a wall with every day in its color.
-const TONE = [...SERIES.slice(0, 5), "var(--tiktok)", "var(--rest)"], WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], MONTHS = [..."JFMAMJJASOND"];
+const TONE = [...SERIES.slice(0, 5), "var(--tiktok)", "var(--spotify)", "var(--rest)"], WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], MONTHS = [..."JFMAMJJASOND"];
 const ORDER = [...Array(24).keys()].map(h => (h + 6) % 24);   // from six in the morning, like the days themselves
 
 export async function kinds() {
@@ -59,7 +59,7 @@ export async function kinds() {
 }
 
 // What follows what: a ring of the places you go, with a line for every move that happens more than chance.
-const HUE = { Google: "var(--google)", YouTube: "var(--claude)", Messenger: "var(--messenger)", Instagram: "var(--instagram)", TikTok: "var(--tiktok)", ChatGPT: "var(--chatgpt)", Claude: "var(--fifth)", X: "var(--x)", Facebook: "var(--facebook)", Discord: "var(--discord)" }, hue = n => { const c = HUE[n.replace(" chats", "")] ?? "var(--rest)"; return n.endsWith(" chats") ? `color-mix(in oklab, ${c} 55%, var(--ink))` : c; };
+const HUE = { Google: "var(--google)", YouTube: "var(--claude)", Messenger: "var(--messenger)", Instagram: "var(--instagram)", TikTok: "var(--tiktok)", ChatGPT: "var(--chatgpt)", Claude: "var(--fifth)", X: "var(--x)", Facebook: "var(--facebook)", Discord: "var(--discord)", Spotify: "var(--spotify)" }, hue = n => { const c = HUE[n.replace(" chats", "")] ?? "var(--rest)"; return n.endsWith(" chats") ? `color-mix(in oklab, ${c} 55%, var(--ink))` : c; };
 const icon = n => brand(n.replace(" chats", ""), 22);
 
 function ring(d) {
