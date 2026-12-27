@@ -77,9 +77,10 @@ On Windows you can also download the zip from the green **Code** button, unpack 
 
 | | |
 | --- | --- |
+| ![An equaliser with a column for every month](docs/spotify.jpg) **Spotify.** Your music month by month, and the artists you left behind. | ![A slide with the most played artist of the year](docs/wrapped.jpg) **Wrapped.** One year as a film, from every service together. |
 | ![A scale that tips to whoever writes more](docs/people.jpg) **Chats.** Who writes more, you or them, in every chat. | ![The app that follows another](docs/reflexes.jpg) **What follows what.** The thing you open right after something else. |
 | ![Activity rings on a dial of days](docs/fitness.jpg) **Fitness.** Rings, workouts, and what else you did on your stillest days. | ![Songs as grooves of a record](docs/songs.jpg) **Songs.** The ones you stopped to name, and came back to. |
-| ![A year of days, colored by kind](docs/kinds.jpg) **Kinds of days.** The few shapes your days take. | ![People, subjects and channels in circles](docs/graph.jpg) **Graph.** The people, subjects and channels that belong together. |
+| ![A year of days, colored by kind](docs/kinds.jpg) **Kinds of days.** The few shapes your days take. | ![People, subjects, channels and artists in circles](docs/graph.jpg) **Graph.** The people, subjects, channels and artists that belong together. |
 
 There are more pages: sleep, places and trips, games, channels, interests over the years, what the algorithm shows you against what you like, which companies target you, and one for each service. Almost everything can be clicked, down to the single record behind a number.
 
